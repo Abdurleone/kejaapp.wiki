@@ -1,0 +1,82 @@
+# Mobile App
+
+A React Native (Expo) app for iOS and Android, sharing the same backend API as the web frontend.
+
+For the canonical, most up-to-date version of this page, see [mobile/README.md](https://github.com/Abdurleone/kejaapp/blob/main/mobile/README.md) in the repo.
+
+## Why Expo
+
+Targeting both iOS and Android from one JS codebase, without needing Xcode/Android Studio installed locally:
+
+- **Expo Go** (free app on the App Store / Play Store) — scan a QR code, run the app live on your own phone during development.
+- **EAS Build** (Expo's cloud build service) — produces real installable `.ipa`/`.apk`/`.aab` files without a local Mac for iOS.
+
+If you do have Xcode/Android Studio, `npm run ios` / `npm run android` work as usual and build directly to a simulator/emulator.
+
+## Current scope
+
+**Implemented:** auth (register/login/sign out/session), a role-aware Dashboard tab (first landlord/agency/admin-facing screen on mobile), Discover (anonymous browsing, radius/"Near me" search, property detail), saved favorites, inquiries (send + view responses), viewing requests (scheduled/open + status), an owner/agency Workspace tab (list own properties, create a new listing), and a Feedback tab (submit as tenant/landlord/agency, respond as admin).
+
+**Not yet built** (also missing on web, or web-only so far — not a mobile-specific regression): editing an existing listing, image management, and the received-inquiries view from the owner workspace; an admin moderation console; a property reviews UI (backend supports it, but no review list/composer on mobile yet).
+
+## Running it
+
+```bash
+npm run mobile          # from the repo root
+```
+
+or directly:
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+This starts Metro and prints a QR code:
+- `w` — browser preview (native-only APIs like the date picker fall back to plain text there).
+- Scan the QR with **Expo Go** (same Wi-Fi network as your dev machine).
+- `a` / `i` — Android emulator / iOS simulator, if installed.
+
+## Pointing the app at your backend
+
+The app needs to reach `../backend` (`npm run dev`, port 5000 by default). Where `localhost` points depends on what's running the app:
+
+| Target | Correct host |
+|---|---|
+| iOS Simulator | `http://localhost:5000` (default) |
+| Android Emulator | `http://10.0.2.2:5000` (default — the emulator's alias for the host machine) |
+| Physical device via Expo Go | `http://<your-computer's-LAN-IP>:5000` — set manually |
+| Web preview (`w`) | `http://localhost:5000` (default) |
+
+For a physical device: sign-in screen → **Show API server settings** → enter your computer's LAN IP (e.g. `http://192.168.1.20:5000`, from `ipconfig`/`ifconfig`). Persists on-device across restarts. CORS only applies to browser `fetch`, so no backend config change is needed for native iOS/Android — only for the web preview target if you change its origin.
+
+**Demo accounts:** same as the backend — see [Getting Started](Getting-Started#seed-demo-data).
+
+## Producing a real build
+
+```bash
+npm install -g eas-cli
+eas login
+eas build:configure
+eas build --platform android
+eas build --platform ios
+```
+
+Runs in Expo's cloud, so the iOS build works without a local Mac. First run creates `eas.json` and asks for bundle identifiers (already set in `app.json` as `com.kejaapp.mobile`). See [Expo's EAS Build docs](https://docs.expo.dev/build/introduction/) for store submission steps.
+
+## Troubleshooting
+
+**`Error fetching your Android emulators!` / can't find the SDK**
+
+The suggested path in Expo's error is often a generic macOS-style default and may not even apply to your OS — don't follow it literally. If you're on WSL2, see [Troubleshooting](Troubleshooting#android-emulator-on-wsl2) for the in-WSL2 Android SDK setup used for this project.
+
+**Physical device can't reach the API / requests hang**
+
+`localhost` from a phone refers to the phone itself, not your dev machine — see "Pointing the app at your backend" above.
+
+## Verification notes
+
+Developed and verified end-to-end via the Expo web preview driven with Playwright against a real running backend (sign-in, browsing, saving a favorite, submitting an inquiry — real network responses, not mocks). Also verified on a real Android emulator (API 34, Google APIs x86_64) via Expo Go, navigating Discover → property detail with real backend data and native navigation.
+
+**Not yet verified** on an actual iOS device/simulator — iOS Simulator requires macOS/Xcode, unavailable in a Linux/WSL2 dev environment. Do this before shipping to the App Store, since iOS-specific behavior (safe-area insets, native navigation gestures) can't be exercised any other way.

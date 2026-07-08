@@ -1,0 +1,151 @@
+# API Reference
+
+Base URL for local development: `http://localhost:5000`
+
+Authentication supports both:
+
+```text
+Authorization: Bearer <token>
+Cookie: keja_token=<token>
+```
+
+See **[Authentication](Authentication)** for the full register/login flow, including the email-or-username login and username-conflict-with-suggestions behavior.
+
+## Health
+
+```text
+GET    /
+GET    /api/health
+GET    /api/health/database
+GET    /api/health/live
+GET    /api/health/ready
+GET    /api/docs/openapi.json
+```
+
+## Dashboard
+
+```text
+GET    /api/dashboard/summary
+```
+
+Role-aware: returns different fields depending on whether the signed-in user is a tenant, landlord/agency, or admin. See [Role-Aware Dashboard](Features-and-User-Stories#role-aware-dashboard).
+
+## Auth
+
+```text
+POST   /api/auth/register
+POST   /api/auth/login
+POST   /api/auth/refresh
+POST   /api/auth/logout
+GET    /api/auth/me
+PUT    /api/auth/me
+PUT    /api/auth/password
+```
+
+## Properties
+
+```text
+GET    /api/properties
+GET    /api/properties?lat=-1.2921&lng=36.782&radiusKm=5
+GET    /api/properties/mine                                 landlord, agency
+POST   /api/properties
+GET    /api/properties/:id
+PUT    /api/properties/:id
+DELETE /api/properties/:id
+POST   /api/properties/costs/calculate
+POST   /api/properties/:id/images
+POST   /api/properties/:id/images/upload
+DELETE /api/properties/:id/images/:imageId
+```
+
+## Favorites
+
+```text
+GET    /api/favorites
+POST   /api/favorites/:propertyId
+DELETE /api/favorites/:propertyId
+```
+
+## Reviews
+
+```text
+POST   /api/reviews
+GET    /api/reviews/mine                                  landlord, agency
+PUT    /api/reviews/:id/response                          landlord, agency property owner only
+GET    /api/properties/:id/reviews
+```
+
+## Inquiries
+
+```text
+GET    /api/inquiries                                        tenant (their own sent inquiries)
+POST   /api/inquiries                                         tenant
+PUT    /api/inquiries/:id
+GET    /api/properties/:id/inquiries                          landlord, agency (per property)
+GET    /api/inquiries/received                                landlord, agency (across all their properties)
+```
+
+## Viewings
+
+```text
+GET    /api/viewings
+POST   /api/viewings
+PUT    /api/viewings/:id/status
+GET    /api/properties/:id/viewings
+```
+
+## Notifications
+
+```text
+GET    /api/notifications
+PUT    /api/notifications/:id/read
+```
+
+## Agencies
+
+```text
+POST   /api/agencies/verify
+GET    /api/agencies/status
+```
+
+## Feedback
+
+```text
+POST   /api/feedback                                        tenant, landlord, agency
+GET    /api/feedback/mine
+GET    /api/feedback/public                                  no auth required
+```
+
+## Admin
+
+```text
+GET    /api/admin/users
+GET    /api/admin/users/:id
+GET    /api/admin/users/:id/summary
+GET    /api/admin/users/:id/status-history
+PUT    /api/admin/users/:id/status
+GET    /api/admin/reviews
+GET    /api/admin/agencies/verifications
+PUT    /api/admin/agencies/verifications/:id/approve
+PUT    /api/admin/agencies/verifications/:id/reject
+GET    /api/admin/violations
+PUT    /api/admin/violations/:id/status
+GET    /api/admin/feedback
+PUT    /api/admin/feedback/:id/respond
+```
+
+Admins have **no** listing-management capability anywhere in this API — no property, inquiry, or viewing-request routes are reachable by the admin role. See [Admin User Management](Features-and-User-Stories#admin-user-management).
+
+## Movers
+
+```text
+GET    /api/movers
+```
+
+## Manual testing with Insomnia
+
+1. Import `docs/kejaapp-insomnia.json` into [Insomnia](https://insomnia.rest/).
+2. Select the `Base Environment`, confirm `base_url` is `http://localhost:5000`.
+3. Register or log in, copy the returned token into the `token` environment variable.
+4. After creating resources, copy returned ids into the matching environment variables (`property_id`, `image_id`, `inquiry_id`, `viewing_id`, `notification_id`, `verification_id`).
+5. Use the grouped requests for Auth, Properties, Favorites, Reviews, Inquiries, Viewings, Notifications, Agencies, Feedback, Admin, and Movers.

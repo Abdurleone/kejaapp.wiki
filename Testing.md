@@ -1,0 +1,68 @@
+# Testing
+
+Each package (`backend/`, `frontend/`, `mobile/`) has its own test suite and ESLint flat config.
+
+## Running tests
+
+```bash
+npm test                # everything: backend, frontend, mobile
+npm run test:backend
+npm run test:frontend
+npm run test:mobile
+```
+
+## Linting
+
+```bash
+npm run lint             # everything
+npm run lint:backend
+npm run lint:frontend
+npm run lint:mobile
+```
+
+## Backend tests
+
+Uses Node's built-in `node:test` runner (no Jest/Mocha). Covers:
+
+- Route handlers and middleware, driven through the real Express app over real HTTP via [supertest](https://github.com/ladjs/supertest) (`tests/app.test.js`) — auth/validation guard-rail cases, no live database needed.
+- Controllers (auth, properties, favorites, inquiries, viewing requests, reviews, feedback, admin).
+- Models and schema validation.
+- Services (notifications, cost calculations, image fingerprints).
+- Password hashing and token utilities.
+- Admin moderation and agency verification workflows.
+
+Most tests mock Mongoose model methods directly (`mock.method(User, "findOne", ...)`) via the `describe`/`it`/`mock` helpers in `backend/tests/helpers/nodeTestCompat.js`.
+
+### Real-database integration tests
+
+`backend/tests/integration/apiFlows.integration.test.js` and `backend/tests/integration/mongodb.integration.test.js` exercise the app over real HTTP against a real MongoDB — registration/login (including the username-conflict-with-suggestions flow), property CRUD, inquiries, viewing requests, reviews/ratings, favorites, and platform feedback. These are **opt-in**: they skip themselves unless `TEST_MONGODB_URI` is set.
+
+```bash
+TEST_MONGODB_URI="mongodb://127.0.0.1:27017" TEST_MONGODB_DB_NAME=kejaapp_test npm run test:backend
+```
+
+CI runs this automatically against a `mongo:7` service container on every push/PR.
+
+## Frontend tests
+
+Also `node:test`, covering:
+
+- API helper utilities (`apiFetch`, token management, URL building, error/`suggestions` passthrough).
+- Frontend utilities (formatting, role checks, view routing, property filters).
+- Page component integration — using source-regex assertions (`readSource` + `assert.match` against the raw `.jsx` text) rather than full DOM rendering. See `frontend/tests/page-components.test.js` for the pattern.
+- Responsive CSS guardrails (breakpoints, overflow protection).
+- An opt-in **end-to-end auth flow** integration test (`frontend/tests/auth-flow.integration.test.js`) that hits a real running backend — register, login, fetch current user, save/remove favorites. Enabled with `RUN_AUTH_E2E=true`.
+
+## Mobile tests
+
+Jest + `jest-expo` + React Native Testing Library, covering:
+
+- API client logic (query string building, auth token/base URL storage, `apiFetch` success/error paths including `suggestions` passthrough).
+- Formatting utilities (currency, rating summary, status labels).
+- A shared component (`MessageView`) — rendering and interaction.
+
+There's no per-screen test convention yet on mobile (see [Roadmap](Roadmap#next) — expanding this is a known gap).
+
+## Before opening a pull request
+
+Run whichever package(s) you touched (or everything, if unsure) — see [Contributing](Contributing) for the full checklist and branch/PR conventions.

@@ -1,0 +1,115 @@
+# Architecture
+
+## Project structure
+
+```text
+.github/
+├── workflows/
+│   └── ci.yml
+├── ISSUE_TEMPLATE/
+└── dependabot.yml
+
+backend/
+├── config/
+├── constants/
+├── controllers/
+├── middlewares/
+├── models/
+├── routes/
+├── seeders/
+├── services/
+├── tests/
+├── utils/
+├── validators/
+├── app.js
+├── Dockerfile
+├── eslint.config.js
+└── server.js
+
+frontend/
+├── src/
+├── tests/
+├── Dockerfile
+├── eslint.config.js
+├── nginx.conf
+├── index.html
+├── package.json
+└── styles.css
+
+mobile/
+├── src/
+│   ├── api/            # apiFetch client + domain functions
+│   ├── components/     # Shared UI (PropertyCard, MessageView, Skeletons)
+│   ├── context/        # AuthContext, SettingsContext
+│   ├── navigation/      # Root stack, bottom tabs, per-tab stacks
+│   ├── screens/         # auth/, dashboard/, discover/, saved/, workspace/, requests/, account/, feedback/
+│   ├── theme/           # Shared color tokens (mirrors frontend/styles.css)
+│   └── utils/           # Formatting helpers
+├── App.js
+├── app.json
+├── eslint.config.js
+├── jest.setup.js
+└── README.md
+
+docs/
+├── devops.md
+└── kejaapp-insomnia.json
+
+k8s/           Kubernetes manifests (see Deployment)
+docker-compose.yml
+```
+
+## Backend
+
+**Application foundation**
+- Express app split into `backend/app.js` (routes/middleware wiring) and `backend/server.js` (process entry point).
+- Centralized environment loading/validation in `backend/config/env.js`.
+- MongoDB connection helper with retry support and a "degraded startup" mode for local dev in `backend/config/db.js`.
+- Health endpoints (overall status, liveness, readiness, DB-only) — see [Deployment](Deployment#health-checks).
+- CORS, Helmet, Morgan logging, centralized async handling (`asyncHandler`), and a central error-handling middleware.
+- Daily-rotated log files in `backend/logs/` (`access-YYYY-MM-DD.log`, `app-YYYY-MM-DD.log`), timestamped in Nairobi time (`Africa/Nairobi`, UTC+3, no DST). Disabled during tests, path configurable via `LOG_DIR`.
+- Configurable API/auth rate limiting, Redis-backed when `REDIS_URL` is set (falls back to in-memory per-process limits otherwise).
+- Response caching for public property/mover listings with immediate invalidation on writes; long-lived immutable `Cache-Control` on uploaded property images.
+- OpenAPI JSON exposed for API tooling (`GET /api/docs/openapi.json`).
+
+**Domains implemented**
+- **Auth**: registration/login (email or user-chosen username), JWT + hashed refresh-token sessions, bearer + HTTP-only cookie support, password change, profile update. See [Authentication](Authentication).
+- **Properties & pricing**: full property model (owner, location, price, amenities, images, contact details, lifecycle status), anonymous search with filters (rent range, location, type, viewing type, radius), owner CRUD, cost-summary enrichment, image upload (local disk or S3-compatible bucket via `STORAGE_DRIVER`), image fingerprinting for duplicate detection.
+- **Saved properties (favorites)**: save/list/remove, duplicate-save guard, cost-summary enrichment on list.
+- **Property inquiries**: tenant → owner messaging per property, response workflow (open/responded/closed), notifications on create/respond.
+- **Viewing requests**: `scheduled` (needs a future date) and `open` (auto-approved) viewing types, status workflow (pending/approved/rejected/cancelled/completed), notifications.
+- **Reviews & ratings**: tenant reviews with rating aggregation on the property, owner response, admin read-only moderation view, owners can't review their own listings.
+- **Agency verification**: submission, status lookup, admin approve/reject with rejection reason, notifications.
+- **Admin moderation**: user search/filter, account status changes (active/suspended/banned) with audit history, admins are explicitly excluded from all listing-management role checks (they moderate users, not listings).
+- **Notifications**: model + service layer, list/mark-as-read, triggered by inquiries, reviews, viewings, agency verification decisions, feedback responses, and account status changes.
+- **Trust & safety**: property image fingerprinting, duplicate-image violation records, admin violation review, automatic ban on the 4th active violation.
+- **Platform feedback**: tenants/landlords/agencies submit feedback, only admins respond, responding immediately publishes it as a public testimonial. See the [Platform Feedback](Features-and-User-Stories#platform-feedback) user story.
+- **Movers**: mover model, public listing with filters (service type, rating, base price, area).
+
+**Developer workflow**
+- Demo seed script: `backend/seeders/seedDemoData.js`.
+- Username backfill script (for accounts predating the username feature): `backend/seeders/backfillUsernames.js`.
+- Insomnia collection: `docs/kejaapp-insomnia.json`.
+- Opt-in real-MongoDB integration tests via `TEST_MONGODB_URI` — see [Testing](Testing).
+
+## Web frontend
+
+The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manual routing** — no react-router. `window.history.pushState` plus a small `resolveViewFromPath`/`getViewPath` pair in `app-utils.js` handle navigation.
+
+**Key files**
+- `src/App.jsx` — top-level component: header, nav, the sign-in/register modal, and a `renderCurrentPage()` switch over the current view.
+- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `FeedbackPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
+- `src/components/PropertyForm.jsx` — shared create/edit form fields, used by both `PropertyCreatePage` and `PropertyEditPage`.
+- `app-utils.js` (repo root of `frontend/`) — the "everything else" module: `apiFetch` wrapper, every domain-specific API helper (`fetchProperties`, `loginUser`, `createFeedback`, etc.), an in-memory request cache with TTL + prefix-based invalidation, view-routing helpers, and role/access-control helpers (`canAccessView`, `canManageListings`).
+
+**Access model**
+- Anonymous visitors can search available listings without signing in.
+- Tenants: search, save/unsave, submit feedback, no listing-management access anywhere.
+- Landlords/agencies: everything tenants can do, plus the Workspace (create/edit their own listings, see inquiries about them).
+- Admins: user management console only — no listing creation/editing/viewing capability anywhere in the app or API (this is enforced on the backend too, not just hidden in the UI).
+
+**Caching**: several `fetch*` helpers in `app-utils.js` cache their result in-memory for 15–60 seconds (see the full list in the [README](https://github.com/Abdurleone/kejaapp#readme)) to avoid redundant refetches on remount. Writes invalidate the relevant cache prefix; login/logout/register/account-deletion clear everything.
+
+## Mobile app
+
+See **[Mobile App](Mobile-App)** for the full picture — Expo setup, running on a device/emulator, pointing it at your backend, and known gaps versus the web frontend.
