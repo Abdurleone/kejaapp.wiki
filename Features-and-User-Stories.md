@@ -49,7 +49,8 @@ As a visitor or tenant, I want to browse and filter available rental properties 
 - Given I am on the property list, when I filter by rent, location, type, or availability, then I only see matching properties.
 - Given I browse listings without a status filter, then I only see properties marked as available.
 - Given I search near a latitude and longitude with a radius, then I only see properties with coordinates inside that area.
-- Given I open a property, then I can view title, description, location, images, amenities, owner/agency type, listing contact details, reviews, and pricing.
+- Given I am signed in as a tenant, when I open a property, then I can view title, description, location, images, amenities, owner/agency type, listing contact details, reviews, and pricing.
+- Given I am not signed in, or signed in as a non-tenant role, when I try to open a property's full details, then I am prompted to sign in with a tenant account instead — the property list itself stays visible either way.
 - Given a property has rent, deposit, or agency fees, then I can see the total upfront cost and recurring monthly cost.
 - Given I am signed in as a tenant, then I cannot access the owner listing creation tools.
 - Given I am not signed in, when I try to save a listing, then the frontend prompts me to sign in or sign up.
@@ -96,6 +97,7 @@ As a landlord or agency, I want to define the best contact method and available 
 
 - Given I am authenticated as a landlord or agency, when I create or update a property, then I can add a preferred contact method, phone, email, WhatsApp number, contact hours, and notes.
 - Given a tenant views a property, when contact details are present, then they can read but not edit them.
+- Given contact details include a phone, email, or WhatsApp number, when a tenant taps one, then the app opens the device's dialer, mail client, or WhatsApp directly (a "Contact via {method}" shortcut is also shown for the owner's preferred method).
 - Given I submit invalid contact details, then the API rejects unsupported contact methods and invalid emails.
 
 ### Property Image Management

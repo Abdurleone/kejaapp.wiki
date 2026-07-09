@@ -40,11 +40,11 @@ mobile/
 ├── src/
 │   ├── api/            # apiFetch client + domain functions
 │   ├── components/     # Shared UI (PropertyCard, MessageView, Skeletons)
-│   ├── context/        # AuthContext, SettingsContext
+│   ├── context/        # AuthContext, SettingsContext, ThemeContext (light/dark mode)
 │   ├── navigation/      # Root stack, bottom tabs, per-tab stacks
 │   ├── screens/         # auth/, dashboard/, discover/, saved/, workspace/, requests/, account/, feedback/
-│   ├── theme/           # Shared color tokens (mirrors frontend/styles.css)
-│   └── utils/           # Formatting helpers
+│   ├── theme/           # Shared color tokens (mirrors frontend/styles.css; light + dark variants)
+│   └── utils/           # Formatting helpers, contact.js (tel:/mailto:/wa.me link builders)
 ├── App.js
 ├── app.json
 ├── eslint.config.js

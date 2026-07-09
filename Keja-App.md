@@ -15,7 +15,7 @@ If you do have Xcode/Android Studio, `npm run ios` / `npm run android` work as u
 
 ## Current scope
 
-**Implemented:** auth (register/login/sign out/session), a role-aware Dashboard tab (first landlord/agency/admin-facing screen on mobile), Discover (anonymous browsing, radius/"Near me" search, property detail, "Save search" for tenants), saved favorites, inquiries (send + view responses), viewing requests (scheduled/open + status), an owner/agency Workspace tab (list own properties, create a new listing), a Feedback tab (submit as tenant/landlord/agency, respond as admin), a Notifications tab (All/Unread filter, mark as read), saved-search management on the Account tab, and push notifications (Expo push service — registers/unregisters a device token around sign-in/sign-out; requires a development build to actually receive pushes, since Expo Go on Android doesn't support them as of SDK 53+).
+**Implemented:** auth (register/login/sign out/session), a role-aware Dashboard tab (first landlord/agency/admin-facing screen on mobile), Discover (anonymous browsing, radius/"Near me" search, property detail gated to signed-in tenants, "Save search" for tenants), saved favorites, inquiries (send + view responses), viewing requests (scheduled/open + status), an owner/agency Workspace tab (list own properties, create a new listing), a Feedback tab (submit as tenant/landlord/agency, respond as admin), a Notifications tab (All/Unread filter, mark as read), saved-search management on the Account tab, push notifications (Expo push service — registers/unregisters a device token around sign-in/sign-out; requires a development build to actually receive pushes, since Expo Go on Android doesn't support them as of SDK 53+), a light/dark mode toggle (icon-only, top-right of every screen, persisted via AsyncStorage), a branded gradient Sign In screen, and one-tap call/email/WhatsApp contact actions on a property's contact details.
 
 **Not yet built** (also missing on web, or web-only so far — not a mobile-specific regression): editing an existing listing, image management, and the received-inquiries view from the owner workspace; an admin moderation console; a property reviews UI (backend supports it, but no review list/composer on mobile yet).
 
@@ -49,7 +49,7 @@ The app needs to reach `../backend` (`npm run dev`, port 5000 by default). Where
 | Physical device via Expo Go | `http://<your-computer's-LAN-IP>:5000` — set manually |
 | Web preview (`w`) | `http://localhost:5000` (default) |
 
-For a physical device: sign-in screen → **Show API server settings** → enter your computer's LAN IP (e.g. `http://192.168.1.20:5000`, from `ipconfig`/`ifconfig`). Persists on-device across restarts. CORS only applies to browser `fetch`, so no backend config change is needed for native iOS/Android — only for the web preview target if you change its origin.
+For a physical device, in a development build (this toggle is hidden in production via `__DEV__`): sign-in screen → **Show API server settings** → enter your computer's LAN IP (e.g. `http://192.168.1.20:5000`, from `ipconfig`/`ifconfig`). Persists on-device across restarts. CORS only applies to browser `fetch`, so no backend config change is needed for native iOS/Android — only for the web preview target if you change its origin.
 
 **Demo accounts:** same as the backend — see [Getting Started](Getting-Started#seed-demo-data).
 
