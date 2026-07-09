@@ -26,6 +26,10 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - Small alignment fixes on the Discover radius/location filters (web `.header-actions` vertical alignment, mobile "Near me" button touch-target height).
 - **Follow-up to username login**: users now choose their own username at registration (free text) instead of receiving an auto-generated one, with up to 3 available suggestions shown on conflict. Generalized the backend's `ApiError`/error handler to carry structured extra data through to error responses.
 - Community health files: `LICENSE`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, PR template, issue templates.
+- **Real notification inbox** on web (`Notifications` tab) and mobile (a `Notifications` bottom tab) — the notification API existed already, but nothing before this called it; notifications only ever showed up as a bare unread count.
+- **Saved-search alerts**: tenants save a Discover location + radius search; publishing a new listing that matches one notifies its owner. The matching logic reuses the exact same filter/geo-radius code the property list endpoint already used, extracted to a shared util to avoid a circular import.
+- **Scheduled-jobs infrastructure** (standalone scripts + a Kubernetes `CronJob`, not an in-process timer — the backend runs multiple HPA-scaled replicas, and an in-process scheduler would fire once per replica) plus four sweeps: stale inquiry/viewing-request nudges (48h), upcoming-viewing reminders (24h, both sides), post-viewing review prompts (also flips the viewing to `completed`), and stale-listing nudges (14 days, zero inquiries).
+- **Push notifications** on mobile via Expo's push service (not raw Firebase/FCM) — every notification above (and every one that already existed) also arrives as a push notification, best-effort. Found and removed a fully dead predecessor in the process: a `fcmTokens` array on the `User` model and a `POST /api/auth/fcm-token` endpoint that only ever wrote to it, with no Firebase/sending code behind it at all.
 
 ## Next
 
@@ -36,4 +40,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - Mobile: expand test coverage beyond the initial API-client/formatter/component tests (screens, navigation, context providers).
 - DevOps: pick a real hosting target and wire up an actual deploy step (CI currently builds/publishes images but doesn't deploy anywhere).
 - Revisit the `eslint`/`jest` version holds once `eslint-config-expo`/`eslint-plugin-react`/`jest-expo` publish compatible releases.
-- Clarify whether `README_CLOUD.md`'s GCP Cloud Run/Cloud Storage setup is live or aspirational, and whether the incomplete FCM push-notification endpoint should be finished.
+- Clarify whether `README_CLOUD.md`'s GCP Cloud Run/Cloud Storage setup is live or aspirational.
+- Push notifications only cover mobile — web browser push is a different mechanism and out of scope so far. The push-send path also only prunes tokens Expo's API rejects immediately; genuinely dead tokens that only fail later need a separate receipt-polling step, not implemented yet.
+- Saved searches only support the location + radius filters Discover's UI already exposes — extending them to price/type/bedroom filters needs matching UI additions first.
+- The scheduled-jobs thresholds (48h nudge, 24h reminder, 14-day freshness window) are fixed constants, not configurable.

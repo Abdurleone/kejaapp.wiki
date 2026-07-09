@@ -69,7 +69,7 @@ cd frontend && npm run build
 npm run mobile
 ```
 
-Starts the Expo/Metro bundler. See **[Mobile App](Mobile-App)** for how to open it in Expo Go, a simulator/emulator, or a browser preview, and how to point it at your backend from a physical device.
+Starts the Expo/Metro bundler. See **[Mobile App](Keja-App)** for how to open it in Expo Go, a simulator/emulator, or a browser preview, and how to point it at your backend from a physical device.
 
 ## Seed demo data
 

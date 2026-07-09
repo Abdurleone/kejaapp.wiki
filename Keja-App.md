@@ -15,7 +15,7 @@ If you do have Xcode/Android Studio, `npm run ios` / `npm run android` work as u
 
 ## Current scope
 
-**Implemented:** auth (register/login/sign out/session), a role-aware Dashboard tab (first landlord/agency/admin-facing screen on mobile), Discover (anonymous browsing, radius/"Near me" search, property detail), saved favorites, inquiries (send + view responses), viewing requests (scheduled/open + status), an owner/agency Workspace tab (list own properties, create a new listing), and a Feedback tab (submit as tenant/landlord/agency, respond as admin).
+**Implemented:** auth (register/login/sign out/session), a role-aware Dashboard tab (first landlord/agency/admin-facing screen on mobile), Discover (anonymous browsing, radius/"Near me" search, property detail, "Save search" for tenants), saved favorites, inquiries (send + view responses), viewing requests (scheduled/open + status), an owner/agency Workspace tab (list own properties, create a new listing), a Feedback tab (submit as tenant/landlord/agency, respond as admin), a Notifications tab (All/Unread filter, mark as read), saved-search management on the Account tab, and push notifications (Expo push service — registers/unregisters a device token around sign-in/sign-out; requires a development build to actually receive pushes, since Expo Go on Android doesn't support them as of SDK 53+).
 
 **Not yet built** (also missing on web, or web-only so far — not a mobile-specific regression): editing an existing listing, image management, and the received-inquiries view from the owner workspace; an admin moderation console; a property reviews UI (backend supports it, but no review list/composer on mobile yet).
 
@@ -74,6 +74,10 @@ The suggested path in Expo's error is often a generic macOS-style default and ma
 **Physical device can't reach the API / requests hang**
 
 `localhost` from a phone refers to the phone itself, not your dev machine — see "Pointing the app at your backend" above.
+
+**Not receiving push notifications**
+
+Since Expo SDK 53, push notifications don't work in Expo Go on Android at all — a development build (`eas build --profile development` or `npx expo run:android`) is required there. iOS Expo Go and the web preview aren't affected by that specific restriction, though push isn't supported on web regardless. Also check that an EAS project is configured (`extra.eas.projectId` in `app.json`/`eas.json`) — without it, push registration silently no-ops rather than erroring.
 
 ## Verification notes
 

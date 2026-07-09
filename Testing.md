@@ -25,9 +25,10 @@ npm run lint:mobile
 Uses Node's built-in `node:test` runner (no Jest/Mocha). Covers:
 
 - Route handlers and middleware, driven through the real Express app over real HTTP via [supertest](https://github.com/ladjs/supertest) (`tests/app.test.js`) — auth/validation guard-rail cases, no live database needed.
-- Controllers (auth, properties, favorites, inquiries, viewing requests, reviews, feedback, admin).
+- Controllers (auth, properties, favorites, inquiries, viewing requests, reviews, feedback, admin, saved searches, device tokens).
 - Models and schema validation.
-- Services (notifications, cost calculations, image fingerprints).
+- Services (notifications, push notifications, saved-search matching, cost calculations, image fingerprints).
+- Scheduled jobs (`backend/tests/jobs/`) — each sweep's idempotency (skips records it already processed) is asserted directly.
 - Password hashing and token utilities.
 - Admin moderation and agency verification workflows.
 

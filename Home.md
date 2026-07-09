@@ -8,7 +8,7 @@ This wiki is a navigable version of the project's documentation. The [README](ht
 
 - **[Getting Started](Getting-Started)** — install, environment setup, running each package, Docker.
 - **[Architecture](Architecture)** — project structure, backend implementation, frontend implementation.
-- **[Mobile App](Mobile-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
+- **[Mobile App](Keja-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
 - **[Features and User Stories](Features-and-User-Stories)** — what the app does, written as acceptance criteria per role.
 - **[API Reference](API-Reference)** — every backend route, grouped by resource.
 - **[Authentication](Authentication)** — JWT/refresh-token flow, email-or-username login, registration.

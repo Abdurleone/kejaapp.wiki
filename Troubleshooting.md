@@ -38,7 +38,7 @@ Wait for `adb devices` to show it as `device` (not `offline`), then run `npx exp
 
 ### Physical device can't reach the API
 
-`localhost` from a phone refers to the phone itself, not your dev machine. See [Mobile App: Pointing the app at your backend](Mobile-App#pointing-the-app-at-your-backend) — set your computer's LAN IP via the sign-in screen's API server settings.
+`localhost` from a phone refers to the phone itself, not your dev machine. See [Mobile App: Pointing the app at your backend](Keja-App#pointing-the-app-at-your-backend) — set your computer's LAN IP via the sign-in screen's API server settings.
 
 ## General
 

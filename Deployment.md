@@ -75,6 +75,7 @@ AWS S3, Backblaze B2, and MinIO work the same way (MinIO/path-style-only provide
 | `backend-hpa.yaml` | HorizontalPodAutoscaler (2–6 replicas, CPU-based) — needs `metrics-server` |
 | `frontend-deployment.yaml` | Deployment (2 replicas) + Service for the Nginx-served build |
 | `redis-statefulset.yaml` | in-cluster Redis (StatefulSet + 1Gi PVC) |
+| `backend-cronjob.yaml` | CronJob running the scheduled notification sweeps (`node scripts/runScheduledJobs.js`) every 15 minutes, reusing the same image/ConfigMap/Secret |
 | `ingress.yaml` | routes two hosts to the two Services — needs `ingress-nginx` |
 
 **Why two Ingress hosts instead of path-based routing:** the frontend reads `VITE_API_BASE_URL` at **build time** (baked into the static JS bundle by Vite), not at container start. Rather than rewrite the frontend to use a relative URL, `ingress.yaml` keeps two domains (`kejaapp.example.com` / `api.kejaapp.example.com`), matching the Render setup. The CI `publish` job's frontend image is baked for that exact placeholder API domain — using it as-is works out of the box; for your own domain, rebuild:
@@ -96,9 +97,12 @@ then update `CORS_ORIGIN` in `backend-configmap.yaml` to match.
    kubectl apply -f k8s/namespace.yaml
    kubectl apply -f k8s/backend-configmap.yaml -f k8s/backend-secret.yaml
    kubectl apply -f k8s/backend-deployment.yaml -f k8s/backend-hpa.yaml
+   kubectl apply -f k8s/backend-cronjob.yaml
    kubectl apply -f k8s/redis-statefulset.yaml
    kubectl apply -f k8s/frontend-deployment.yaml
    kubectl apply -f k8s/ingress.yaml
    ```
+
+   Outside Kubernetes, run the same sweeps manually or via your own scheduler with `npm run jobs` in `backend/` — there's no in-process timer, so nothing runs automatically unless something external calls it on a schedule.
 
 **Known limitations:** no TLS (add cert-manager + `tls:` blocks before real use); no non-root `securityContext` (neither Dockerfile creates a non-root user yet); no CI-driven rollout — applying is manual (`kubectl apply`/`kubectl rollout restart`).

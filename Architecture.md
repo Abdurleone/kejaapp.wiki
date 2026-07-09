@@ -81,7 +81,10 @@ docker-compose.yml
 - **Reviews & ratings**: tenant reviews with rating aggregation on the property, owner response, admin read-only moderation view, owners can't review their own listings.
 - **Agency verification**: submission, status lookup, admin approve/reject with rejection reason, notifications.
 - **Admin moderation**: user search/filter, account status changes (active/suspended/banned) with audit history, admins are explicitly excluded from all listing-management role checks (they moderate users, not listings).
-- **Notifications**: model + service layer, list/mark-as-read, triggered by inquiries, reviews, viewings, agency verification decisions, feedback responses, and account status changes.
+- **Notifications**: model + service layer funneling every notification through one `createNotification` chokepoint, list/mark-as-read (`unread=true` filter), triggered by inquiries, reviews, viewings, agency verification decisions, feedback responses, account status changes, and saved-search matches — plus four scheduled sweeps (see below) and a best-effort mobile push send on every notification. See the [Notifications](Features-and-User-Stories#notifications) user story.
+- **Saved searches**: location + radius (plus optional price/type/bedroom/county/town) criteria saved per user; new listings are matched against every saved search on publish, reusing the same filter-building logic (`backend/utils/propertyFilters.js`) the property list endpoint already used, to avoid duplicating the geo-radius math.
+- **Scheduled jobs**: standalone, idempotent scripts in `backend/jobs/` run via `backend/scripts/runScheduledJobs.js` (`npm run jobs`, or a Kubernetes `CronJob` every 15 minutes in production — deliberately not an in-process timer, since the backend runs multiple HPA-scaled replicas and a timer would fire once per replica). Four sweeps: stale inquiry/viewing-request nudges (48h unanswered), upcoming-viewing reminders (24h out, both sides notified), post-viewing review prompts (also flips the viewing to `completed`), and stale-listing nudges (14 days live, zero inquiries).
+- **Push notifications**: Expo's push service (`expo-server-sdk`), not raw Firebase/FCM — the idiomatic path for an Expo-managed mobile app. `DeviceToken` model + upsert/remove endpoints; `createNotification` best-effort sends a push to every registered device for the notification's recipient.
 - **Trust & safety**: property image fingerprinting, duplicate-image violation records, admin violation review, automatic ban on the 4th active violation.
 - **Platform feedback**: tenants/landlords/agencies submit feedback, only admins respond, responding immediately publishes it as a public testimonial. See the [Platform Feedback](Features-and-User-Stories#platform-feedback) user story.
 - **Movers**: mover model, public listing with filters (service type, rating, base price, area).
@@ -89,6 +92,7 @@ docker-compose.yml
 **Developer workflow**
 - Demo seed script: `backend/seeders/seedDemoData.js`.
 - Username backfill script (for accounts predating the username feature): `backend/seeders/backfillUsernames.js`.
+- Scheduled-jobs runner: `backend/scripts/runScheduledJobs.js` (`npm run jobs`).
 - Insomnia collection: `docs/kejaapp-insomnia.json`.
 - Opt-in real-MongoDB integration tests via `TEST_MONGODB_URI` — see [Testing](Testing).
 
@@ -98,7 +102,7 @@ The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manua
 
 **Key files**
 - `src/App.jsx` — top-level component: header, nav, the sign-in/register modal, and a `renderCurrentPage()` switch over the current view.
-- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `FeedbackPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
+- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `NotificationsPage`, `FeedbackPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
 - `src/components/PropertyForm.jsx` — shared create/edit form fields, used by both `PropertyCreatePage` and `PropertyEditPage`.
 - `app-utils.js` (repo root of `frontend/`) — the "everything else" module: `apiFetch` wrapper, every domain-specific API helper (`fetchProperties`, `loginUser`, `createFeedback`, etc.), an in-memory request cache with TTL + prefix-based invalidation, view-routing helpers, and role/access-control helpers (`canAccessView`, `canManageListings`).
 
@@ -112,4 +116,4 @@ The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manua
 
 ## Mobile app
 
-See **[Mobile App](Mobile-App)** for the full picture — Expo setup, running on a device/emulator, pointing it at your backend, and known gaps versus the web frontend.
+See **[Mobile App](Keja-App)** for the full picture — Expo setup, running on a device/emulator, pointing it at your backend, and known gaps versus the web frontend.

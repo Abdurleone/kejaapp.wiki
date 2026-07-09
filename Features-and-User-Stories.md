@@ -13,7 +13,8 @@
 - Viewing request flow (scheduled or open viewings) between tenants and property owners.
 - Reviews and rating aggregation.
 - Agency verification workflow, with admin approval/rejection.
-- User notifications for important listing and account activity.
+- A real notification inbox (web and mobile), plus proactive/scheduled nudges: stale inquiry/viewing-request reminders, upcoming-viewing reminders, post-viewing review prompts, and stale-listing nudges — delivered in-app and as mobile push notifications.
+- Saved location + radius searches for tenants, with an alert when a new listing matches one.
 - Mover and relocation service discovery.
 - Platform feedback from tenants, landlords, and agencies, with admin responses published as public testimonials on the landing page.
 - Sign in with either your email or a username you choose at registration.
@@ -166,11 +167,26 @@ As an admin, I want to review agency verification requests, so that only trusted
 
 ### Notifications
 
-As a user, I want to receive notifications for important account and listing activity, so that I do not miss updates that need my attention.
+As a user, I want to receive notifications for important account and listing activity — both things that just happened and things I might otherwise miss — so that I do not miss updates that need my attention.
 
-- Given I am logged in, when I request my notifications, then I only see notifications that belong to me.
-- Given I mark a notification as read, then it no longer appears as unread.
-- Given a relevant event happens (agency verification, a property review, etc.), then a notification is created.
+- Given I am logged in, when I request my notifications, then I only see notifications that belong to me, with a real inbox to browse them (web: a `Notifications` tab; mobile: a `Notifications` bottom tab), not just an unread count.
+- Given I mark a notification as read, then it no longer appears as unread, and this persists across reloads/app restarts.
+- Given I only want to see what's new, when I toggle "Unread only" (web) / the "Unread" filter (mobile), then read notifications are hidden.
+- Given a relevant event happens directly (agency verification, a property review, an inquiry/viewing request/response, a feedback response), then a notification is created immediately.
+- Given a landlord or agency hasn't responded to an inquiry or viewing request within 48 hours, when the scheduled sweep runs, then they get a one-time nudge (no repeat nudges for the same item).
+- Given an approved viewing is happening within the next 24 hours, when the scheduled sweep runs, then both the tenant and the owner get a one-time reminder.
+- Given an approved viewing's date has passed, when the scheduled sweep runs, then the viewing is marked `completed` and the tenant gets a one-time prompt to leave a review — unless they already reviewed that property, in which case the viewing is still marked completed but no prompt is sent.
+- Given a listing has been available for 14+ days with zero inquiries, when the scheduled sweep runs, then its owner gets a one-time nudge to refresh photos or price.
+- Given I've registered a mobile device and I'm signed in, when any of the above create a notification for me, then I also receive it as a push notification (best-effort — a failed push never blocks the underlying action).
+
+### Saved Searches
+
+As a tenant, I want to save a Discover search (location + radius today), so that I'm notified when a new listing matches it instead of having to keep re-checking manually.
+
+- Given I've set a location and radius on Discover, when I save the search, then it appears in my saved searches (Account page on web, Account tab on mobile).
+- Given I have a saved search, when a landlord/agency publishes a new listing matching it, then I get a notification (and a push notification, if I have a device registered).
+- Given I no longer want a saved search, when I remove it, then it stops matching future listings.
+- Given I am not signed in, when I try to save a search, then I'm prompted to sign in first.
 
 ### Mover Discovery
 

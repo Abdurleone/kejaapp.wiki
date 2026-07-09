@@ -101,6 +101,21 @@ GET    /api/notifications
 PUT    /api/notifications/:id/read
 ```
 
+## Saved searches
+
+```text
+POST   /api/saved-searches
+GET    /api/saved-searches
+DELETE /api/saved-searches/:id
+```
+
+## Device tokens (push notifications)
+
+```text
+POST   /api/device-tokens                                    upsert by token
+DELETE /api/device-tokens                                    body: { token }
+```
+
 ## Agencies
 
 ```text
