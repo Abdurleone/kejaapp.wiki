@@ -15,4 +15,5 @@
 - [Testing](Testing)
 - [Deployment](Deployment)
 - [Contributing](Contributing)
+- [Governance and Policies](Governance-and-Policies)
 - [Roadmap](Roadmap)

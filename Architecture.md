@@ -52,12 +52,26 @@ mobile/
 └── README.md
 
 docs/
+├── code-of-ethics.md
+├── terms-of-service.md
+├── acceptable-use-policy.md
+├── dispute-resolution-policy.md
+├── data-protection-policy.md
+├── cookie-policy.md
+├── records-of-processing-activities.md
+├── data-protection-impact-assessment.md
+├── incident-response-plan.md
+├── iso27001-statement-of-applicability.md
+├── accessibility-statement.md
+├── user-manual/         # general + one manual per role
 ├── devops.md
 └── kejaapp-insomnia.json
 
 k8s/           Kubernetes manifests (see Deployment)
 docker-compose.yml
 ```
+
+See **[Governance and Policies](Governance-and-Policies)** for what each `docs/` policy document covers.
 
 ## Backend
 
@@ -102,7 +116,7 @@ The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manua
 
 **Key files**
 - `src/App.jsx` — top-level component: header, nav, the sign-in/register modal, and a `renderCurrentPage()` switch over the current view.
-- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `NotificationsPage`, `FeedbackPage`, `MoversPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
+- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `NotificationsPage`, `FeedbackPage`, `MoversPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `TermsPage`, `DeleteAccountPage`).
 - `src/components/PropertyForm.jsx` — shared create/edit form fields, used by both `PropertyCreatePage` and `PropertyEditPage`.
 - `app-utils.js` (repo root of `frontend/`) — the "everything else" module: `apiFetch` wrapper, every domain-specific API helper (`fetchProperties`, `loginUser`, `createFeedback`, etc.), an in-memory request cache with TTL + prefix-based invalidation, view-routing helpers, and role/access-control helpers (`canAccessView`, `canManageListings`).
 

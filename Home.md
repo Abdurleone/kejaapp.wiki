@@ -16,6 +16,7 @@ This wiki is a navigable version of the project's documentation. The [README](ht
 - **[Deployment](Deployment)** — Docker Compose, Render, and Kubernetes deployment paths.
 - **[Contributing](Contributing)** — how to propose a change, code style, PR process.
 - **[Troubleshooting](Troubleshooting)** — common MongoDB/Expo setup issues.
+- **[Governance and Policies](Governance-and-Policies)** — Code of Ethics, Terms of Service, Data Protection Policy, ISO 27001 self-assessment, and the rest of the `docs/` policy set.
 - **[Roadmap](Roadmap)** — what's shipped, what's next.
 
 ## Quick facts
@@ -35,7 +36,7 @@ This wiki is a navigable version of the project's documentation. The [README](ht
 backend/    Node/Express/MongoDB REST API
 frontend/   React + Vite single-page web app
 mobile/     React Native (Expo) app for iOS/Android
-docs/       DevOps and scaling notes
+docs/       Governance/policy docs, user manual, DevOps and scaling notes
 k8s/        Kubernetes manifests (alternative deploy path to Render)
 ```
 
