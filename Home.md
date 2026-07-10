@@ -17,6 +17,7 @@ This wiki is a navigable version of the project's documentation. The [README](ht
 - **[Contributing](Contributing)** — how to propose a change, code style, PR process.
 - **[Troubleshooting](Troubleshooting)** — common MongoDB/Expo setup issues.
 - **[Governance and Policies](Governance-and-Policies)** — Code of Ethics, Terms of Service, Data Protection Policy, ISO 27001 self-assessment, and the rest of the `docs/` policy set.
+- **[User Manual](User-Manual)** — a general guide plus a manual per role: [tenant](Tenant-Manual), [landlord & agency](Landlord-Agency-Manual), [mover](Mover-Manual), [admin](Admin-Manual).
 - **[Roadmap](Roadmap)** — what's shipped, what's next.
 
 ## Quick facts

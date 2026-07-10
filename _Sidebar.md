@@ -17,3 +17,10 @@
 - [Contributing](Contributing)
 - [Governance and Policies](Governance-and-Policies)
 - [Roadmap](Roadmap)
+
+**User Manual**
+- [General Guide](User-Manual)
+- [Tenant](Tenant-Manual)
+- [Landlord & Agency](Landlord-Agency-Manual)
+- [Mover](Mover-Manual)
+- [Admin](Admin-Manual)

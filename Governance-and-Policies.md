@@ -26,7 +26,7 @@ For the canonical, most up-to-date version of each document, follow the links be
 
 ## User documentation
 
-- **[User Manual](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/general-manual.md)** — a general guide (account creation, sign-in, notifications, data/privacy basics) plus one manual per role: [tenant](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/tenant-manual.md), [landlord & agency](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/landlord-agency-manual.md), [mover](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/mover-manual.md), and [admin](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/admin-manual.md).
+- **[User Manual](User-Manual)** — a general guide (account creation, sign-in, notifications, data/privacy basics) plus one manual per role: [tenant](Tenant-Manual), [landlord & agency](Landlord-Agency-Manual), [mover](Mover-Manual), and [admin](Admin-Manual). Each wiki page mirrors the canonical version in [`docs/user-manual/`](https://github.com/Abdurleone/kejaapp/tree/main/docs/user-manual).
 
 ## In-app
 
