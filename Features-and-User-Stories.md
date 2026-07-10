@@ -15,8 +15,9 @@
 - Agency verification workflow, with admin approval/rejection.
 - A real notification inbox (web and mobile), plus proactive/scheduled nudges: stale inquiry/viewing-request reminders, upcoming-viewing reminders, post-viewing review prompts, and stale-listing nudges — delivered in-app and as mobile push notifications.
 - Saved location + radius searches for tenants, with an alert when a new listing matches one.
-- Mover and relocation service discovery.
-- Platform feedback from tenants, landlords, and agencies, with admin responses published as public testimonials on the landing page.
+- Movers are full accounts (a `mover` role), going through the same admin verification workflow as agencies. Landlords/agencies can mark specific movers as trusted affiliates; tenants see a property's affiliated movers plus general movers within a radius of it, and can send a service request directly to a mover, who can accept, decline, or complete it.
+- A "Verified agency" badge shown wherever a listing's owner is displayed (Discover cards, property detail), driven by the same admin-approval decision as agency verification.
+- Platform feedback from tenants, landlords, agencies, and movers, with admin responses published as public testimonials on the landing page.
 - Sign in with either your email or a username you choose at registration.
 
 Each of these is backed by real acceptance criteria below, written from the perspective of the role that uses it.
@@ -158,14 +159,15 @@ As an agency, I want to submit business verification details, so that tenants ca
 - Given I am logged in as an agency, when I submit valid verification details and documents, then my verification request is saved for admin review.
 - Given I already have a pending or approved verification, then a new submission is prevented as a duplicate active request.
 - Given an admin approves or rejects my request, then I can see the latest decision and reason if rejected.
+- Given my verification is approved, when a tenant views one of my listings, then they see a "Verified agency" badge next to my name; given I'm not yet verified (or I'm a landlord), no badge appears and my listings work exactly the same otherwise.
 
 ### Admin Moderation
 
-As an admin, I want to review agency verification requests, so that only trusted agencies are marked as verified.
+As an admin, I want to review agency and mover verification requests, so that only trusted businesses are marked as verified.
 
-- Given I list agency verification requests, then I can view pending, approved, and rejected requests.
-- Given I approve a request, then the agency is marked approved and receives a notification.
-- Given I reject a request with a reason, then the agency is marked rejected and receives the reason in a notification.
+- Given I list agency or mover verification requests, then I can view pending, approved, and rejected requests for each.
+- Given I approve a request, then the agency/mover is marked approved and receives a notification.
+- Given I reject a request with a reason, then the agency/mover is marked rejected and receives the reason in a notification.
 
 ### Notifications
 
@@ -194,14 +196,26 @@ As a tenant, I want to save a Discover search (location + radius today), so that
 
 As a tenant, I want to browse mover and relocation services, so that I can plan my move after finding a home.
 
-- Given I view movers, when I filter by service type, price, or rating, then I only see matching mover providers.
-- Given movers are returned, then I can see provider details, service areas, rating, and base price.
+- Given I view movers, when I filter by service type, county, or rating, then I only see matching mover providers.
+- Given movers are returned, then I can see provider details, service areas, rating, verification status, and base price.
+- Given I open a property's detail page, when it has an owner-affiliated mover or verified movers within its proximity radius, then I see them grouped as "Recommended by the owner" and "Movers nearby" without duplicates.
+
+### Mover Accounts, Affiliates, and Service Requests
+
+As a moving company, I want to create an account, get verified, and hear from tenants who need my services, so that I can run my business through the platform instead of just being listed in it.
+
+- Given I register with the `mover` role, when I submit my business profile, then it's saved to my account and immediately visible in the public mover directory, whether or not I'm verified yet.
+- Given I submit verification details as a mover, the workflow matches agency verification exactly: pending until reviewed, approved/rejected with a reason, and a notification either way — my listing keeps working the whole time, verification only adds a badge.
+- Given I am a landlord or agency, when I mark a mover as an affiliate (or remove one), then that mover shows up (or stops showing up) under "Recommended by the owner" on my properties' detail pages.
+- Given I am a tenant, when I send a service request to a mover (optionally from a property page), then the mover receives it as pending.
+- Given I am the mover who received a request, when I accept, decline, or complete it (optionally with a response), then the tenant is notified. Given I am the tenant, I can also cancel my own pending request.
+- Given I am a mover, when I check my Dashboard, then I see my verification status and a breakdown of received requests by status.
 
 ### Platform Feedback
 
-As a tenant, landlord, or agency, I want to tell KejaApp how the platform helped me, and have an admin respond, so that my experience can be shared as a testimonial for future users.
+As a tenant, landlord, agency, or mover, I want to tell KejaApp how the platform helped me, and have an admin respond, so that my experience can be shared as a testimonial for future users.
 
-- Given I am a signed-in tenant, landlord, or agency, when I submit feedback, then it is saved as pending and I can see it in my own feedback list.
+- Given I am a signed-in tenant, landlord, agency, or mover, when I submit feedback, then it is saved as pending and I can see it in my own feedback list.
 - Given I am an admin, when I try to submit feedback, then the API rejects the request — admins only respond, they don't submit.
 - Given I am an admin, when I list all feedback, then I can see every submission regardless of who sent it.
 - Given I respond to a pending item, then it becomes `responded`, the submitter is notified, and it becomes publicly visible as a testimonial.

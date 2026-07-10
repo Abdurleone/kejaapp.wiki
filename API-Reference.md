@@ -126,7 +126,7 @@ GET    /api/agencies/status
 ## Feedback
 
 ```text
-POST   /api/feedback                                        tenant, landlord, agency
+POST   /api/feedback                                        tenant, landlord, agency, mover
 GET    /api/feedback/mine
 GET    /api/feedback/public                                  no auth required
 ```
@@ -143,6 +143,9 @@ GET    /api/admin/reviews
 GET    /api/admin/agencies/verifications
 PUT    /api/admin/agencies/verifications/:id/approve
 PUT    /api/admin/agencies/verifications/:id/reject
+GET    /api/admin/movers/verifications
+PUT    /api/admin/movers/verifications/:id/approve
+PUT    /api/admin/movers/verifications/:id/reject
 GET    /api/admin/violations
 PUT    /api/admin/violations/:id/status
 GET    /api/admin/feedback
@@ -155,6 +158,22 @@ Admins have **no** listing-management capability anywhere in this API — no pro
 
 ```text
 GET    /api/movers
+GET    /api/movers?lat=-1.2921&lng=36.782&radiusKm=10
+GET    /api/movers/profile                                   mover (own profile)
+POST   /api/movers/profile                                    mover (upsert own profile)
+GET    /api/movers/:id
+PUT    /api/movers/:id/affiliate                               landlord, agency
+DELETE /api/movers/:id/affiliate                               landlord, agency
+GET    /api/properties/:id/movers                              affiliates + nearby, no auth required
+```
+
+## Mover requests
+
+```text
+GET    /api/mover-requests                                     tenant (their own sent requests)
+POST   /api/mover-requests                                     tenant
+GET    /api/mover-requests/received                            mover (across all requests to them)
+PUT    /api/mover-requests/:id/status                          tenant (cancel only) or the receiving mover
 ```
 
 ## Manual testing with Insomnia
@@ -163,4 +182,4 @@ GET    /api/movers
 2. Select the `Base Environment`, confirm `base_url` is `http://localhost:5000`.
 3. Register or log in, copy the returned token into the `token` environment variable.
 4. After creating resources, copy returned ids into the matching environment variables (`property_id`, `image_id`, `inquiry_id`, `viewing_id`, `notification_id`, `verification_id`).
-5. Use the grouped requests for Auth, Properties, Favorites, Reviews, Inquiries, Viewings, Notifications, Agencies, Feedback, Admin, and Movers.
+5. Use the grouped requests for Auth, Properties, Favorites, Reviews, Inquiries, Viewings, Notifications, Agencies, Feedback, Admin, Movers, and Mover requests.

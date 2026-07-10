@@ -78,7 +78,7 @@ cd backend
 npm run seed
 ```
 
-This seeds 9 counties' worth of properties (Nairobi, Nakuru, Mombasa, Kisumu, Uasin Gishu, Kiambu, Nyeri, Machakos, Kakamega), matching movers, reviews, inquiries, viewing requests, and agency verification records in various states.
+This seeds 9 counties' worth of properties (Nairobi, Nakuru, Mombasa, Kisumu, Uasin Gishu, Kiambu, Nyeri, Machakos, Kakamega), matching movers (each with its own login account, affiliate relationships, and verification records in various states), reviews, inquiries, viewing requests, and agency verification records in various states.
 
 Demo accounts (password `password123` for all of them) — each can also sign in with its username instead of its email (see [Authentication](Authentication)):
 
@@ -90,6 +90,9 @@ mary.landlord@example.com   -> tidystream8373
 agency@example.com          -> crimsonsavanna9698
 urban.agency@example.com    -> fairjungle5360
 rejected.agency@example.com -> nimblelagoon9265
+mover1@example.com          -> sleekpeak1396      (verified)
+mover4@example.com          -> goldenivory1225     (pending verification)
+mover6@example.com          -> brightmeadow6139    (rejected verification)
 admin@example.com           -> primeprairie2890
 ```
 

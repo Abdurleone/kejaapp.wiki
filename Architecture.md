@@ -41,8 +41,8 @@ mobile/
 │   ├── api/            # apiFetch client + domain functions
 │   ├── components/     # Shared UI (PropertyCard, MessageView, Skeletons)
 │   ├── context/        # AuthContext, SettingsContext, ThemeContext (light/dark mode)
-│   ├── navigation/      # Root stack, bottom tabs, per-tab stacks
-│   ├── screens/         # auth/, dashboard/, discover/, saved/, workspace/, requests/, account/, feedback/
+│   ├── navigation/      # Root stack, bottom tabs, per-tab stacks (incl. Movers stack)
+│   ├── screens/         # auth/, dashboard/, discover/, saved/, workspace/, movers/, requests/, account/, feedback/
 │   ├── theme/           # Shared color tokens (mirrors frontend/styles.css; light + dark variants)
 │   └── utils/           # Formatting helpers, contact.js (tel:/mailto:/wa.me link builders)
 ├── App.js
@@ -79,15 +79,15 @@ docker-compose.yml
 - **Property inquiries**: tenant → owner messaging per property, response workflow (open/responded/closed), notifications on create/respond.
 - **Viewing requests**: `scheduled` (needs a future date) and `open` (auto-approved) viewing types, status workflow (pending/approved/rejected/cancelled/completed), notifications.
 - **Reviews & ratings**: tenant reviews with rating aggregation on the property, owner response, admin read-only moderation view, owners can't review their own listings.
-- **Agency verification**: submission, status lookup, admin approve/reject with rejection reason, notifications.
+- **Agency verification**: submission, status lookup, admin approve/reject with rejection reason, notifications. Approval also sets a public `verified` flag on the `User` account, surfaced as a "Verified agency" badge next to the owner on listings (web and mobile) — unverified agencies and all landlords keep listing normally, the badge just doesn't appear.
 - **Admin moderation**: user search/filter, account status changes (active/suspended/banned) with audit history, admins are explicitly excluded from all listing-management role checks (they moderate users, not listings).
 - **Notifications**: model + service layer funneling every notification through one `createNotification` chokepoint, list/mark-as-read (`unread=true` filter), triggered by inquiries, reviews, viewings, agency verification decisions, feedback responses, account status changes, and saved-search matches — plus four scheduled sweeps (see below) and a best-effort mobile push send on every notification. See the [Notifications](Features-and-User-Stories#notifications) user story.
 - **Saved searches**: location + radius (plus optional price/type/bedroom/county/town) criteria saved per user; new listings are matched against every saved search on publish, reusing the same filter-building logic (`backend/utils/propertyFilters.js`) the property list endpoint already used, to avoid duplicating the geo-radius math.
 - **Scheduled jobs**: standalone, idempotent scripts in `backend/jobs/` run via `backend/scripts/runScheduledJobs.js` (`npm run jobs`, or a Kubernetes `CronJob` every 15 minutes in production — deliberately not an in-process timer, since the backend runs multiple HPA-scaled replicas and a timer would fire once per replica). Four sweeps: stale inquiry/viewing-request nudges (48h unanswered), upcoming-viewing reminders (24h out, both sides notified), post-viewing review prompts (also flips the viewing to `completed`), and stale-listing nudges (14 days live, zero inquiries).
 - **Push notifications**: Expo's push service (`expo-server-sdk`), not raw Firebase/FCM — the idiomatic path for an Expo-managed mobile app. `DeviceToken` model + upsert/remove endpoints; `createNotification` best-effort sends a push to every registered device for the notification's recipient.
 - **Trust & safety**: property image fingerprinting, duplicate-image violation records, admin violation review, automatic ban on the 4th active violation.
-- **Platform feedback**: tenants/landlords/agencies submit feedback, only admins respond, responding immediately publishes it as a public testimonial. See the [Platform Feedback](Features-and-User-Stories#platform-feedback) user story.
-- **Movers**: mover model, public listing with filters (service type, rating, base price, area).
+- **Platform feedback**: tenants/landlords/agencies/movers submit feedback, only admins respond, responding immediately publishes it as a public testimonial. See the [Platform Feedback](Features-and-User-Stories#platform-feedback) user story.
+- **Movers**: `mover` is a full user role (self-registers like tenant/landlord/agency); a `Mover` business-directory document links to that account plus a GeoJSON `location.coordinates` (2dsphere) for proximity search. `MoverVerification` mirrors agency verification exactly (admin approve/reject, syncs `Mover.verified`). Landlords/agencies manage trusted affiliates (`Mover.affiliatedOwners`); `GET /api/properties/:id/movers` returns a property's affiliated movers plus verified movers within a radius, deduplicated. `MoverRequest` (modeled on `Inquiry`) handles the tenant → mover service-request lifecycle (create, accept/decline/complete, cancel), with notifications on create and every status change. Public listing endpoint supports filters for service type, county, rating, base price, and proximity.
 
 **Developer workflow**
 - Demo seed script: `backend/seeders/seedDemoData.js`.
@@ -102,14 +102,15 @@ The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manua
 
 **Key files**
 - `src/App.jsx` — top-level component: header, nav, the sign-in/register modal, and a `renderCurrentPage()` switch over the current view.
-- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `NotificationsPage`, `FeedbackPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
+- `src/pages/` — one component per view: `LandingPage`, `DashboardPage`, `DiscoverPage`, `SavedPage`, `WorkspacePage`, `PropertyEditPage`, `PropertyCreatePage`, `AdminPage`, `NotificationsPage`, `FeedbackPage`, `MoversPage`, `AccountPage`, plus a few standalone pages (`PropertyDetailPage`, `PrivacyPage`, `DeleteAccountPage`).
 - `src/components/PropertyForm.jsx` — shared create/edit form fields, used by both `PropertyCreatePage` and `PropertyEditPage`.
 - `app-utils.js` (repo root of `frontend/`) — the "everything else" module: `apiFetch` wrapper, every domain-specific API helper (`fetchProperties`, `loginUser`, `createFeedback`, etc.), an in-memory request cache with TTL + prefix-based invalidation, view-routing helpers, and role/access-control helpers (`canAccessView`, `canManageListings`).
 
 **Access model**
 - Anonymous visitors can search available listings without signing in.
 - Tenants: search, save/unsave, submit feedback, no listing-management access anywhere.
-- Landlords/agencies: everything tenants can do, plus the Workspace (create/edit their own listings, see inquiries about them).
+- Landlords/agencies: everything tenants can do, plus the Workspace (create/edit their own listings, see inquiries about them) and managing mover affiliates on the Movers tab.
+- Movers: see their own profile/received-requests dashboard on the Movers tab instead of the directory everyone else sees there.
 - Admins: user management console only — no listing creation/editing/viewing capability anywhere in the app or API (this is enforced on the backend too, not just hidden in the UI).
 
 **Caching**: several `fetch*` helpers in `app-utils.js` cache their result in-memory for 15–60 seconds (see the full list in the [README](https://github.com/Abdurleone/kejaapp#readme)) to avoid redundant refetches on remount. Writes invalidate the relevant cache prefix; login/logout/register/account-deletion clear everything.
