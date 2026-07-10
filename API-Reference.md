@@ -98,6 +98,7 @@ GET    /api/properties/:id/viewings
 
 ```text
 GET    /api/notifications
+PUT    /api/notifications/read-all
 PUT    /api/notifications/:id/read
 ```
 
@@ -171,10 +172,12 @@ GET    /api/properties/:id/movers                              affiliates + near
 
 ```text
 GET    /api/mover-requests                                     tenant (their own sent requests)
-POST   /api/mover-requests                                     tenant
+POST   /api/mover-requests                                     tenant (accepts optional pickupLat/pickupLng)
 GET    /api/mover-requests/received                            mover (across all requests to them)
 PUT    /api/mover-requests/:id/status                          tenant (cancel only) or the receiving mover
 ```
+
+`pickupLat`/`pickupLng` (both optional) capture the tenant's device location at request time. Every mover-request response includes a computed `distanceKm` whenever both that pickup point and the destination property's coordinates are available — it's never stored, so it can't go stale if a property's location changes.
 
 ## Manual testing with Insomnia
 

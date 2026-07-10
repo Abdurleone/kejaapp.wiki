@@ -15,8 +15,10 @@
 - Agency verification workflow, with admin approval/rejection.
 - A real notification inbox (web and mobile), plus proactive/scheduled nudges: stale inquiry/viewing-request reminders, upcoming-viewing reminders, post-viewing review prompts, and stale-listing nudges — delivered in-app and as mobile push notifications.
 - Saved location + radius searches for tenants, with an alert when a new listing matches one.
-- Movers are full accounts (a `mover` role), going through the same admin verification workflow as agencies. Landlords/agencies can mark specific movers as trusted affiliates; tenants see a property's affiliated movers plus general movers within a radius of it, and can send a service request directly to a mover, who can accept, decline, or complete it.
+- Movers are full accounts (a `mover` role), going through the same admin verification workflow as agencies. Landlords/agencies can mark specific movers as trusted affiliates; tenants see a property's affiliated movers plus general movers within a radius of it, and can send a service request directly to a mover, who can accept, decline, or complete it — and now sees a pickup-to-dropoff distance for each request, computed from the tenant's device location at request time against the destination property's coordinates.
 - A "Verified agency" badge shown wherever a listing's owner is displayed (Discover cards, property detail), driven by the same admin-approval decision as agency verification.
+- Role-scoped property visibility: only tenants (and anonymous visitors) browse the general Discover list; landlords/agencies see and manage only their own listings everywhere, including full property detail pages; movers don't see property listings at all, only their service requests.
+- A notification bell (web nav, mobile bottom tab) showing the unread count, which clears the moment you open Notifications.
 - Platform feedback from tenants, landlords, agencies, and movers, with admin responses published as public testimonials on the landing page.
 - Sign in with either your email or a username you choose at registration.
 
@@ -51,7 +53,10 @@ As a visitor or tenant, I want to browse and filter available rental properties 
 - Given I browse listings without a status filter, then I only see properties marked as available.
 - Given I search near a latitude and longitude with a radius, then I only see properties with coordinates inside that area.
 - Given I am signed in as a tenant, when I open a property, then I can view title, description, location, images, amenities, owner/agency type, listing contact details, reviews, and pricing.
-- Given I am not signed in, or signed in as a non-tenant role, when I try to open a property's full details, then I am prompted to sign in with a tenant account instead — the property list itself stays visible either way.
+- Given I am not signed in, when I try to open a property's full details, then I am prompted to sign in instead — the Discover list itself stays visible either way.
+- Given I am signed in as a landlord or agency, when I open a property's full details, then I can only see one of my own listings this way — another owner's listing shows a "manage your own listings from the Workspace tab" message instead, even if I have a direct link to it.
+- Given I am signed in as a mover, when I try to open any property's full details, then I'm told movers work from service requests and notifications, not individual listings — this applies to every listing, not just other owners'.
+- Given I am signed in as a landlord, agency, or admin looking at my own accessible listing, then I don't see any "sign in as a tenant"-style message — only anonymous visitors are prompted to sign in.
 - Given a property has rent, deposit, or agency fees, then I can see the total upfront cost and recurring monthly cost.
 - Given I am signed in as a tenant, then I cannot access the owner listing creation tools.
 - Given I am not signed in, when I try to save a listing, then the frontend prompts me to sign in or sign up.
@@ -176,6 +181,8 @@ As a user, I want to receive notifications for important account and listing act
 - Given I am logged in, when I request my notifications, then I only see notifications that belong to me, with a real inbox to browse them (web: a `Notifications` tab; mobile: a `Notifications` bottom tab), not just an unread count.
 - Given I mark a notification as read, then it no longer appears as unread, and this persists across reloads/app restarts.
 - Given I only want to see what's new, when I toggle "Unread only" (web) / the "Unread" filter (mobile), then read notifications are hidden.
+- Given I have unread notifications, then a bell badge on the Notifications tab (web nav, mobile bottom tab) shows the unread count, refreshed roughly every 30 seconds.
+- Given I open the Notifications tab, then the bell badge clears immediately and every notification is marked read in the background — I don't have to mark each one individually for the badge to go away.
 - Given a relevant event happens directly (agency verification, a property review, an inquiry/viewing request/response, a feedback response), then a notification is created immediately.
 - Given a landlord or agency hasn't responded to an inquiry or viewing request within 48 hours, when the scheduled sweep runs, then they get a one-time nudge (no repeat nudges for the same item).
 - Given an approved viewing is happening within the next 24 hours, when the scheduled sweep runs, then both the tenant and the owner get a one-time reminder.
@@ -209,6 +216,7 @@ As a moving company, I want to create an account, get verified, and hear from te
 - Given I am a landlord or agency, when I mark a mover as an affiliate (or remove one), then that mover shows up (or stops showing up) under "Recommended by the owner" on my properties' detail pages.
 - Given I am a tenant, when I send a service request to a mover (optionally from a property page), then the mover receives it as pending.
 - Given I am the mover who received a request, when I accept, decline, or complete it (optionally with a response), then the tenant is notified. Given I am the tenant, I can also cancel my own pending request.
+- Given I am a tenant sending a request and I grant location access, then the mover sees an estimated pickup-to-dropoff distance on that request, computed against the destination property's coordinates. Given I decline location access (or it's unavailable), then the request still sends fine, it just shows no distance.
 - Given I am a mover, when I check my Dashboard, then I see my verification status and a breakdown of received requests by status.
 
 ### Platform Feedback
