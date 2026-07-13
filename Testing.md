@@ -56,13 +56,15 @@ Also `node:test`, covering:
 
 ## Mobile tests
 
-Jest + `jest-expo` + React Native Testing Library, covering:
+Jest + `jest-expo` + React Native Testing Library (12 suites, 64 tests), covering:
 
 - API client logic (query string building, auth token/base URL storage, `apiFetch` success/error paths including `suggestions` passthrough).
 - Formatting utilities (currency, rating summary, status labels).
-- A shared component (`MessageView`) — rendering and interaction.
+- Pure-function modules: `screens/workspace/propertyForm.js`, `navigation/roleTabs.js`.
+- Context providers: `ThemeContext`, `SettingsContext` (+ its standalone `resolveAssetUrl` helper), `AuthContext` (session restore on mount, login/register/logout, push-registration wiring) — each via a small test-consumer component.
+- Screens (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `SavedScreen`, `PropertyEditScreen`, `AdminScreen`, and the segmented `WorkspaceScreen`.
 
-There's no per-screen test convention yet on mobile (see [Roadmap](Roadmap#next) — expanding this is a known gap).
+Still not exhaustive — Dashboard, Discover, Movers, Notifications, Feedback, Account, and Requests remain untested (see [Roadmap](Roadmap#next)).
 
 ## Before opening a pull request
 
