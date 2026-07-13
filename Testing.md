@@ -56,15 +56,17 @@ Also `node:test`, covering:
 
 ## Mobile tests
 
-Jest + `jest-expo` + React Native Testing Library (12 suites, 64 tests), covering:
+Jest + `jest-expo` + React Native Testing Library (19 suites, 94 tests), covering:
 
 - API client logic (query string building, auth token/base URL storage, `apiFetch` success/error paths including `suggestions` passthrough).
 - Formatting utilities (currency, rating summary, status labels).
 - Pure-function modules: `screens/workspace/propertyForm.js`, `navigation/roleTabs.js`.
 - Context providers: `ThemeContext`, `SettingsContext` (+ its standalone `resolveAssetUrl` helper), `AuthContext` (session restore on mount, login/register/logout, push-registration wiring) — each via a small test-consumer component.
-- Screens (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `SavedScreen`, `PropertyEditScreen`, `AdminScreen`, and the segmented `WorkspaceScreen`.
+- Every bottom-tab screen (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `DashboardScreen`, `DiscoverScreen`, `SavedScreen`, `WorkspaceScreen`, `MoversScreen` (directory and mover-dashboard views), `RequestsScreen`, `NotificationsScreen`, `FeedbackScreen` (submitter and admin-responder views), `AccountScreen`, `PropertyEditScreen`, `AdminScreen`.
 
-Still not exhaustive — Dashboard, Discover, Movers, Notifications, Feedback, Account, and Requests remain untested (see [Roadmap](Roadmap#next)).
+A real quirk found writing these: under this React 19 + `jest-expo` + RNTL combination, two synchronous `fireEvent.press` calls with no `waitFor`/flush in between can corrupt the *next* test's render (comes back as an empty tree), even across unrelated tests. Every multi-interaction test flushes after each `fireEvent` call rather than chaining them synchronously.
+
+Still not exhaustive — Discover's sub-screens (`PropertyDetailScreen`, `InquiryFormScreen`, `ViewingRequestFormScreen`, `MoverRequestFormScreen`), the auth screens, `LandingView`, and `AdminUserDetailScreen` remain untested (see [Roadmap](Roadmap#next)).
 
 ## Before opening a pull request
 

@@ -42,13 +42,14 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Mobile owner-workspace parity with web**: a new `PropertyEditScreen` (editing an existing listing, including 4 fields mobile's create form was missing — status, viewing instructions, available hours, contact notes — via a shared `propertyForm.js` module used by both create and edit), add/remove photos on an existing listing, and a new Inquiries segment on the Workspace tab to reply to or close a tenant inquiry. Fixed a mis-routing bug where tapping a property card opened the read-only Discover detail screen instead of an edit screen.
 - **Admin review moderation**, added to both platforms: a read-only Reviews segment (property, tenant, rating, comment, owner response, date) alongside the existing Users segment on the web admin console, and a brand-new mobile Admin tab (Users: search/filter/drill-in/status-change; Reviews: same read-only list). Deliberately read-only on both — no delete/hide action exists anywhere in the backend, per the Terms of Service.
 - **Mobile test coverage expansion**: pure-function suites for `propertyForm.js`/`roleTabs.js`; context-provider suites for `ThemeContext`, `SettingsContext` (+ `resolveAssetUrl`), and `AuthContext` (session restore, login/register/logout, push-registration wiring); and React Native Testing Library render tests for `SavedScreen`, `PropertyEditScreen`, `AdminScreen`, and the segmented `WorkspaceScreen` — 12 suites/64 tests total, up from 3 suites/20 tests.
+- **Mobile test coverage reaches every remaining bottom-tab screen**: `DashboardScreen`, `DiscoverScreen`, `MoversScreen` (tenant/owner directory and the mover's own dashboard), `NotificationsScreen`, `FeedbackScreen` (submitter and admin-responder views), `AccountScreen`, and `RequestsScreen` — 19 suites/94 tests total. Found and worked around a real environment quirk along the way: two synchronous `fireEvent.press` calls with no flush between them could corrupt the *next* test's render under this React 19 + `jest-expo` + RNTL combination.
 
 ## Next
 
 - Keep payments off-platform unless the product scope changes later.
 - Username is currently immutable (assigned once at registration, no "change username" flow anywhere) — revisit if users ask to customize it.
 - Mobile: verify on an actual iOS device/simulator (Android is verified via emulator).
-- Mobile: test coverage still doesn't reach every screen (Dashboard, Discover, Movers, Notifications, Feedback, Account, Requests remain untested).
+- Mobile: test coverage still doesn't cover Discover's sub-screens (`PropertyDetailScreen`, `InquiryFormScreen`, `ViewingRequestFormScreen`, `MoverRequestFormScreen`), the auth screens, `LandingView`, or `AdminUserDetailScreen`.
 - DevOps: pick a real hosting target and wire up an actual deploy step (CI currently builds/publishes images but doesn't deploy anywhere).
 - Revisit the `eslint`/`jest` version holds once `eslint-config-expo`/`eslint-plugin-react`/`jest-expo` publish compatible releases.
 - Clarify whether `README_CLOUD.md`'s GCP Cloud Run/Cloud Storage setup is live or aspirational.
