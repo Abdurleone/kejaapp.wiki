@@ -13,7 +13,7 @@ For the canonical, most up-to-date version of each document, follow the links be
 
 ## Data protection and privacy
 
-- **[Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/data-protection-policy.md)** — what personal data is collected, the legal basis for each category, third-party processors, retention/deletion, subject rights, security measures, breach notification, and a formal Data Protection Officer designation.
+- **[Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/data-protection-policy.md)** — what personal data is collected, the legal basis for each category, third-party processors, retention/deletion, subject rights, security measures, breach notification, and a formal Data Protection Officer designation. Summarized in-app for real visitors on the web frontend's public landing page and signed-in app footer, not just this repo doc.
 - **[Cookie Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/cookie-policy.md)** — the actual cookies and `localStorage` keys the web frontend uses (`keja_token`, `keja_refresh`, theme preference, dev API override) and why none currently require a consent banner.
 - **[Records of Processing Activities](https://github.com/Abdurleone/kejaapp/blob/main/docs/records-of-processing-activities.md)** — an 18-row GDPR Art. 30-style register mapping every KejaApp feature to the personal data it touches, its legal basis, recipients, and retention.
 - **[Data Protection Impact Assessments](https://github.com/Abdurleone/kejaapp/blob/main/docs/data-protection-impact-assessment.md)** — risk assessments for the three highest-risk processing activities: mover request pickup geolocation, property image fingerprinting, and admin account moderation.
