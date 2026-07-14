@@ -61,7 +61,7 @@ Two tracks, run together by `npm test`:
 
 ## Mobile tests
 
-Jest + `jest-expo` + React Native Testing Library (21 suites, 103 tests), covering:
+Jest + `jest-expo` + React Native Testing Library (29 suites, 139 tests), covering:
 
 - API client logic (query string building, auth token/base URL storage, `apiFetch` success/error paths including `suggestions` passthrough).
 - Formatting utilities (currency, rating summary, status labels).
@@ -69,12 +69,15 @@ Jest + `jest-expo` + React Native Testing Library (21 suites, 103 tests), coveri
 - `services/pushNotifications.js` directly (not mocked) — including a race-condition regression test proving `unregisterForPushNotifications` correctly waits for an in-flight `registerForPushNotifications` call rather than no-opping on a still-null token.
 - Context providers: `ThemeContext`, `SettingsContext` (+ its standalone `resolveAssetUrl` helper), `AuthContext` (session restore on mount, login/register/logout, push-registration wiring) — each via a small test-consumer component.
 - Every bottom-tab screen (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `DashboardScreen`, `DiscoverScreen` (including a stale-response race-condition regression test), `SavedScreen`, `WorkspaceScreen`, `MoversScreen` (directory and mover-dashboard views, plus a separate `MoversScreen.debounce.test.js` for the county-search debounce/race-condition guard), `RequestsScreen`, `NotificationsScreen` (including a reload-on-focus regression test), `FeedbackScreen` (submitter and admin-responder views), `AccountScreen`, `PropertyEditScreen`, `AdminScreen`.
+- Discover's sub-screens (`PropertyDetailScreen` - sign-in/mover/not-your-listing gates, cost summary, save, retry, navigating to the inquiry/viewing forms; `InquiryFormScreen`; `ViewingRequestFormScreen` - open vs. scheduled viewings; `MoverRequestFormScreen` - with/without a resolved device location), the auth screens (`LoginScreen`, `RegisterScreen` - including the username-taken-suggestions flow), `LandingView`, and `AdminUserDetailScreen` (stat grid, self-status-change restriction, status update + history refresh).
 
-Two real quirks found writing these, under this React 19 + `jest-expo` + RNTL combination:
-- Two synchronous `fireEvent.press` calls with no `waitFor`/flush in between can corrupt the *next* test's render (comes back as an empty tree), even across unrelated tests. Every multi-interaction test flushes after each `fireEvent` call rather than chaining them synchronously.
+Real quirks found writing these, under this React 19 + `jest-expo` + `@testing-library/react-native@14` combination:
+- **`render()` and every `fireEvent.*()` call are `async`** in this RNTL major version and must be `await`ed - skipping this doesn't throw where you'd expect; it silently leaves state updates unflushed, so a synchronous assertion right after `fireEvent.press(...)` sees the pre-update tree, and two unawaited `fireEvent.press` calls back to back can corrupt the render tree (comes back empty) for that test or even a later, unrelated one. This is *why* every test in this suite chains `await` through `render`/`fireEvent`, and it's also the underlying explanation for a resolution the mobile test suite already relied on before this was root-caused - flushing after each `fireEvent` call rather than chaining them synchronously.
+- `getByText` does **not** concatenate a `<Text>` element's multiple expression-children into one string for exact matching - a node rendering `by {name}{reason}` (three separate children) needs a regex like `getByText(/name/)`, not the literal full string, which would otherwise report "unable to find" despite the text visibly being in the rendered tree dump.
+- `ViewingRequestFormScreen` unconditionally `require()`s the native `@react-native-community/datetimepicker` module whenever `Platform.OS !== "web"` - true under Jest, which reports `Platform.OS === "ios"` by default. Its test stubs the whole module out (`jest.mock("@react-native-community/datetimepicker", () => "DateTimePicker")`) rather than fighting the real native module, since none of its scenarios need to actually open the native picker.
 - A real (non-mocked) `setTimeout` debounce mixed with the rest of a test file's synchronous tests left a stray timer callback firing mid-render in a *later*, unrelated test. `MoversScreen.debounce.test.js` is kept in its own file specifically to isolate this, rather than reaching for fake timers (which fought `jest-expo`'s RN mocks more than it helped).
 
-Still not exhaustive — Discover's sub-screens (`PropertyDetailScreen`, `InquiryFormScreen`, `ViewingRequestFormScreen`, `MoverRequestFormScreen`), the auth screens, `LandingView`, and `AdminUserDetailScreen` remain untested (see [Roadmap](Roadmap#next)).
+Every screen is now covered - see [Roadmap](Roadmap#completed) for when this closed out.
 
 ## Before opening a pull request
 
