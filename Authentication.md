@@ -54,6 +54,7 @@ For the complete code walkthrough (frontend state shape, exact request/response 
 - `POST /api/auth/refresh` rotates the refresh token and issues a new JWT.
 - `POST /api/auth/logout` revokes the current refresh session and clears both cookies.
 - Web stores the JWT in `localStorage` and sends it as a Bearer token on every request; mobile stores it via the platform's secure storage through `mobile/src/api/client.js`.
+- **CSRF protection**: the auth cookie is `sameSite: "none"` in production (frontend and backend are cross-origin there), so it's sent on cross-site requests too. State-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) therefore require the `Authorization` header — the cookie alone is rejected there (`backend/middlewares/csrfProtection.js`), and is only ever trusted for safe (`GET`) requests. `POST /api/auth/refresh` is the one exception: it trusts a refresh token supplied in the request body (unforgeable cross-site) since it never has an old access token to send as a header.
 
 ## Other auth endpoints
 

@@ -25,7 +25,8 @@ npm run lint:mobile
 Uses Node's built-in `node:test` runner (no Jest/Mocha). Covers:
 
 - Route handlers and middleware, driven through the real Express app over real HTTP via [supertest](https://github.com/ladjs/supertest) (`tests/app.test.js`) — auth/validation guard-rail cases, no live database needed.
-- Controllers (auth, properties, favorites, inquiries, viewing requests, reviews, feedback, admin, saved searches, device tokens).
+- `middlewares/csrfProtection.js` directly — safe vs. unsafe methods, with/without an `Authorization` header, with/without the session or refresh cookie, and the `POST /api/auth/refresh` body-token exception.
+- Controllers (auth, properties, favorites, inquiries, viewing requests, reviews, feedback, admin, saved searches, device tokens) — including `deleteProperty`'s cascade cleanup (inquiries/viewing requests/reviews/favorites/image fingerprints/mover requests, plus uploaded image files) and the equivalent fix in account deletion.
 - Models and schema validation.
 - Services (notifications, push notifications, saved-search matching, cost calculations, image fingerprints).
 - Scheduled jobs (`backend/tests/jobs/`) — each sweep's idempotency (skips records it already processed) is asserted directly.
@@ -46,25 +47,32 @@ CI runs this automatically against a `mongo:7` service container on every push/P
 
 ## Frontend tests
 
-Also `node:test`, covering:
+Two tracks, run together by `npm test`:
+
+**`node:test`** (`npm run test:node`), covering:
 
 - API helper utilities (`apiFetch`, token management, URL building, error/`suggestions` passthrough).
 - Frontend utilities (formatting, role checks, view routing, property filters).
-- Page component integration — using source-regex assertions (`readSource` + `assert.match` against the raw `.jsx` text) rather than full DOM rendering. See `frontend/tests/page-components.test.js` for the pattern.
+- Page component integration for most pages — source-regex assertions (`readSource` + `assert.match` against the raw `.jsx` text) rather than full DOM rendering. See `frontend/tests/page-components.test.js` for the pattern. Only proves a string exists in the source, not that the component behaves correctly at runtime — see the `Next` list on [Roadmap](Roadmap#next) for which pages still only have this level of coverage.
+
+**Vitest + jsdom + React Testing Library** (`npm run test:render`), real render + interaction tests for the pages/components that have moved past regex-matching: `DiscoverPage` (including a stale-response race-condition regression test), `PropertyDetailPage`, and `AuthModal`.
 - Responsive CSS guardrails (breakpoints, overflow protection).
 - An opt-in **end-to-end auth flow** integration test (`frontend/tests/auth-flow.integration.test.js`) that hits a real running backend — register, login, fetch current user, save/remove favorites. Enabled with `RUN_AUTH_E2E=true`.
 
 ## Mobile tests
 
-Jest + `jest-expo` + React Native Testing Library (19 suites, 94 tests), covering:
+Jest + `jest-expo` + React Native Testing Library (21 suites, 103 tests), covering:
 
 - API client logic (query string building, auth token/base URL storage, `apiFetch` success/error paths including `suggestions` passthrough).
 - Formatting utilities (currency, rating summary, status labels).
 - Pure-function modules: `screens/workspace/propertyForm.js`, `navigation/roleTabs.js`.
+- `services/pushNotifications.js` directly (not mocked) — including a race-condition regression test proving `unregisterForPushNotifications` correctly waits for an in-flight `registerForPushNotifications` call rather than no-opping on a still-null token.
 - Context providers: `ThemeContext`, `SettingsContext` (+ its standalone `resolveAssetUrl` helper), `AuthContext` (session restore on mount, login/register/logout, push-registration wiring) — each via a small test-consumer component.
-- Every bottom-tab screen (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `DashboardScreen`, `DiscoverScreen`, `SavedScreen`, `WorkspaceScreen`, `MoversScreen` (directory and mover-dashboard views), `RequestsScreen`, `NotificationsScreen`, `FeedbackScreen` (submitter and admin-responder views), `AccountScreen`, `PropertyEditScreen`, `AdminScreen`.
+- Every bottom-tab screen (RNTL render tests, with `api/index.js` and the relevant context hooks mocked): a shared component (`MessageView`), `DashboardScreen`, `DiscoverScreen` (including a stale-response race-condition regression test), `SavedScreen`, `WorkspaceScreen`, `MoversScreen` (directory and mover-dashboard views, plus a separate `MoversScreen.debounce.test.js` for the county-search debounce/race-condition guard), `RequestsScreen`, `NotificationsScreen` (including a reload-on-focus regression test), `FeedbackScreen` (submitter and admin-responder views), `AccountScreen`, `PropertyEditScreen`, `AdminScreen`.
 
-A real quirk found writing these: under this React 19 + `jest-expo` + RNTL combination, two synchronous `fireEvent.press` calls with no `waitFor`/flush in between can corrupt the *next* test's render (comes back as an empty tree), even across unrelated tests. Every multi-interaction test flushes after each `fireEvent` call rather than chaining them synchronously.
+Two real quirks found writing these, under this React 19 + `jest-expo` + RNTL combination:
+- Two synchronous `fireEvent.press` calls with no `waitFor`/flush in between can corrupt the *next* test's render (comes back as an empty tree), even across unrelated tests. Every multi-interaction test flushes after each `fireEvent` call rather than chaining them synchronously.
+- A real (non-mocked) `setTimeout` debounce mixed with the rest of a test file's synchronous tests left a stray timer callback firing mid-render in a *later*, unrelated test. `MoversScreen.debounce.test.js` is kept in its own file specifically to isolate this, rather than reaching for fake timers (which fought `jest-expo`'s RN mocks more than it helped).
 
 Still not exhaustive — Discover's sub-screens (`PropertyDetailScreen`, `InquiryFormScreen`, `ViewingRequestFormScreen`, `MoverRequestFormScreen`), the auth screens, `LandingView`, and `AdminUserDetailScreen` remain untested (see [Roadmap](Roadmap#next)).
 
