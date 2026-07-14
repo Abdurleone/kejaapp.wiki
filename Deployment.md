@@ -10,8 +10,10 @@ For the full detail behind every section here, see [docs/devops.md](https://gith
 
 - **backend** — spins up a `mongo:7` service container, runs the full test suite against it (this is what exercises the opt-in MongoDB integration tests).
 - **frontend** — tests, then `npm run build` to catch build-breaking errors.
-- **docker** — builds both images (no push) to catch Dockerfile regressions, gated on the test jobs passing.
-- **publish** — on `main` only, rebuilds and pushes both images to GHCR (`ghcr.io/<owner>/kejaapp-backend`, `kejaapp-frontend`), tagged `latest` and the commit SHA. This is what the Kubernetes manifests deploy — Render builds its own images directly from the Dockerfiles.
+- **mobile** — lint + test, runs independently in parallel — doesn't gate the docker/publish pipeline below.
+- **docker** — builds both images (no push) to catch Dockerfile regressions, gated on **backend**/**frontend** passing (not **mobile**).
+- **k8s-smoke-test** — gated on **docker**. Spins up a real `kind` cluster, installs `ingress-nginx`, applies the `k8s/` manifests, and verifies the whole stack through the ingress end-to-end (register, create a property, confirm public discovery) — the job that actually proves the manifests work together, not just that they build.
+- **publish** — on `main` only, gated on **docker** and **k8s-smoke-test**. Rebuilds and pushes both images to GHCR (`ghcr.io/<owner>/kejaapp-backend`, `kejaapp-frontend`), tagged `latest` and the commit SHA. This is what the Kubernetes manifests deploy — Render builds its own images directly from the Dockerfiles.
 
 ## Containers
 
