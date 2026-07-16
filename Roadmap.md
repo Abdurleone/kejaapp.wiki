@@ -87,6 +87,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Push-notification failures bypass the shared logger**: a failed push send was logged with a raw `console.error` instead of the shared `logError`, so in production the failure never reached the daily app log file, only stdout. One-line fix.
 - **Missing pagination on 6 backend list endpoints** (Tier 2, final item - closes Tier 2): review/feedback/mover-request/violation/verification/saved-search listers all ran fully unbounded queries, unlike properties/movers/users. Applied the same `parsePaginationParams`/`formatPagination` pattern already used elsewhere. This closes out every backend hygiene item from the health-check appraisal - remaining work is frontend/mobile correctness and hygiene (Tiers 3-6).
 - **Row-level action errors nuke the whole list** (Tier 3, first frontend item): `NotificationsPage`/`SavedPage`/`AccountPage`'s saved-searches panel reused the page's initial-load error state for row-level action failures (mark-as-read, remove favorite, remove saved search), so one failed action replaced the entire loaded list with a full error panel. `AdminPage`/`DiscoverPage` already avoided this correctly - copy-paste drift, not deliberate. Gave each page its own `actionError` state rendered inline.
+- **"Close without reply" saves draft text as the response**: the button always sent whatever was in the response textarea regardless of which action triggered it, so an abandoned draft got saved and shown to the tenant as the official response. Now only sends the draft when actually sending a response; closing without reply always sends empty. Verified live: typed a draft, closed without reply, confirmed via both UI and API that it never got sent.
 
 ## General health-check remediation — status
 
@@ -106,7 +107,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 9 | Push-notification failures bypass the shared logger | ✅ Done |
 | 10 | Missing pagination on 6 backend list endpoints | ✅ Done |
 | 11 | Row-level action errors nuke the whole list (3 web pages) | ✅ Done |
-| 12 | "Close without reply" saves draft text as the response | ⏳ Pending |
+| 12 | "Close without reply" saves draft text as the response | ✅ Done |
 | 13 | `aria-hidden`/`role=status` conflict, 11 spots (web) | ⏳ Pending |
 | 14 | No debounce on web Admin user search | ⏳ Pending |
 | 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ⏳ Pending |
