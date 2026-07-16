@@ -90,6 +90,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **"Close without reply" saves draft text as the response**: the button always sent whatever was in the response textarea regardless of which action triggered it, so an abandoned draft got saved and shown to the tenant as the official response. Now only sends the draft when actually sending a response; closing without reply always sends empty. Verified live: typed a draft, closed without reply, confirmed via both UI and API that it never got sent.
 - **`aria-hidden`/`role=status` conflict, 11 spots**: every loading skeleton except the property-listing one put `aria-hidden="true"` on the same element as `role="status"`, silently removing the loading announcement from the accessibility tree entirely across 7 files. Fixed all 11 to match the one skeleton that already had it right; added `docs/accessibility-statement.md` per its own review policy.
 - **No debounce on web Admin user search**: every keystroke fired its own request, hammering the backend for a fast typist. Applied the same debounce pattern already used on mobile's `MoversScreen` county filter. Verified live via real network-request tracing: typing "jane" now fires exactly one request instead of four.
+- **Anonymous `PropertyDetailPage` fires a guaranteed-401 favorites call**: unlike `DiscoverPage`, this page's favorites-check effect never gated on `signedIn`, so every anonymous visitor silently triggered a doomed `GET /api/favorites`. Added the same guard `DiscoverPage` already had. Verified live: opened a property detail page as a genuinely anonymous browser session, confirmed zero favorites requests fired.
 
 ## General health-check remediation — status
 
@@ -112,7 +113,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 12 | "Close without reply" saves draft text as the response | ✅ Done |
 | 13 | `aria-hidden`/`role=status` conflict, 11 spots (web) | ✅ Done |
 | 14 | No debounce on web Admin user search | ✅ Done |
-| 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ⏳ Pending |
+| 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ✅ Done |
 | 16 | No future-date validation on viewing requests | ⏳ Pending |
 | 17 | Dead code in `frontend/app-utils` | ⏳ Pending |
 | 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ⏳ Pending |
