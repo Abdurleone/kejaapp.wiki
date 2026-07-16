@@ -74,6 +74,48 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **SOLID appraisal (fix 3 of 3, final)**: `frontend/app-utils.js` was a 941-line "God module" mixing the HTTP client, ~50 domain API wrappers, formatters, and authorization/routing rules - mobile had already solved this exact problem by splitting the same concerns into separate files. Split into `frontend/app-utils/{client,api,format,access,misc}.js`, keeping `app-utils.js` itself as a ~10-line barrel re-export rather than a full hard-cut, so all 33 files (16 source + 17 test, including 13 `vi.mock` calls) that import from it today keep working completely unchanged. Verified: the full frontend suite (176 tests) passes with **zero test-file edits** - the actual proof the barrel is transparent - plus a live Playwright run exercising the landing page, Discover, sign-in, dashboard, and the always-open legal pages against the real dev server.
 - Fixed a real bug in the web Notifications tab, found via live verification (Playwright driving the real UI against the real backend/database): simply opening the tab silently marked every notification as read within about a second, regardless of whether the user looked at or interacted with any of them, so the "Unread only" filter could show zero results moments after items had genuinely arrived unread. Removed the auto-mark-all-on-mount effect and replaced it with an explicit "Mark all as read" button (only shown when something is actually unread) - read state now only changes via deliberate action, the existing per-item button or the new bulk one. Verified live: a notification stays unread across a full reload until explicitly marked, "Unread only" reflects genuinely-unread items, and the bulk button persists across reload.
 - Mobile had the same bug, in a slightly different shape: `NotificationsScreen.js`'s `useFocusEffect` auto-marked everything read on every tab focus (not just first mount), so a seen-but-not-clicked notification would already show as read the next visit. Applied the identical fix - removed the auto-mark, added a "Mark all as read" button next to the All/Unread filter row. Full mobile suite (140 tests) passes and lint is clean; not live-verified on a running emulator this round, unlike the web fix. Both fixes above are about the in-app read/unread inbox only - push delivery itself (see [Features-and-User-Stories](Features-and-User-Stories)) was untouched and unaffected, and remains mobile-only; web browser push stays a separate, not-yet-implemented mechanism (see Next, below).
+- **General health-check appraisal**: after the SOLID pass above, a follow-up read-only appraisal (three parallel agents, one each over backend/web/mobile) hunted for actual bugs, dead code, and inconsistencies rather than architecture - 27 concrete findings, tracked and being fixed one PR at a time below. See the status table further down this page for live progress.
+- **Mobile regression fix**: the notifications fix above left `MainTabs.js` zeroing the tab-bar badge on tap based on the now-false assumption that opening the screen marks everything read server-side. Tapping the tab was falsely clearing the badge while genuinely-unread notifications remained. Lifted the poll effect's count-refresh into a shared callback so tapping the tab now eagerly re-syncs with the real count instead of lying with a hardcoded zero.
+- **Saved-search radius crash**: creating a saved search validated that `lat`/`lng` are provided together, but never that `radiusKm` requires them - a `{radiusKm: 5}`-only saved search passed creation, then made property-match filtering throw, unguarded, on *every subsequent property creation* from then on. Fixed at the source (reject at creation) and made the matching service resilient to any already-malformed documents (skip and log instead of failing every other saved search's check).
+- **Public property endpoints leaking owner PII**: `GET /api/properties`/`:id` are fully unauthenticated, yet populated every listing's owner with their real account email/phone, bypassing the `contact` sub-document that exists specifically so an owner controls how (or whether) they're reached directly. Split the populate projection so the public endpoints only ever see name/role/verified; authenticated owner-facing endpoints (managing your own listing) keep the fuller one.
+- **Stale property ratings after account deletion**: deleting a user bulk-removed their reviews in a way that skipped the hook recalculating a property's rating, so a review left on someone *else's* property kept inflating/deflating that property's rating forever after the reviewer's account was gone. Now recomputes every affected other-owned property's rating explicitly after deletion; also fixed a second gap in the same function that never invalidated the properties response cache at all.
+
+## General health-check remediation — status
+
+Tracking the 27 findings (plus the mobile regression above) from the follow-up appraisal, one PR each, in priority order - most urgent/highest-value first. This table is the live tracker; each merged PR also gets its own bullet above under Completed with the full detail.
+
+| # | Finding | Status |
+|---|---|---|
+| 0 | Mobile tab badge falsely clears on tap (regression) | ✅ Done |
+| 1 | Saved-search radius crash breaking property creation | ✅ Done |
+| 2 | Public property endpoints leak owner email/phone | ✅ Done |
+| 3 | Stale property ratings after account deletion | ✅ Done |
+| 4 | Feedback auto-published without submitter consent | ⏳ Pending |
+| 5 | No state-machine validation on status transitions | ⏳ Pending |
+| 6 | Open-viewing requests never review-prompted/completed | ⏳ Pending |
+| 7 | Mover rating is a dead, non-functional feature | ⏳ Pending |
+| 8 | `AuthSession` rows never expire (no TTL) | ⏳ Pending |
+| 9 | Push-notification failures bypass the shared logger | ⏳ Pending |
+| 10 | Missing pagination on 6 backend list endpoints | ⏳ Pending |
+| 11 | Row-level action errors nuke the whole list (3 web pages) | ⏳ Pending |
+| 12 | "Close without reply" saves draft text as the response | ⏳ Pending |
+| 13 | `aria-hidden`/`role=status` conflict, 11 spots (web) | ⏳ Pending |
+| 14 | No debounce on web Admin user search | ⏳ Pending |
+| 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ⏳ Pending |
+| 16 | No future-date validation on viewing requests | ⏳ Pending |
+| 17 | Dead code in `frontend/app-utils` | ⏳ Pending |
+| 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ⏳ Pending |
+| 19 | Median-rent calculation bug (even-length arrays) | ⏳ Pending |
+| 20 | No min≤max validation on the price filter | ⏳ Pending |
+| 21 | No debounce/race guard on mobile Admin search | ⏳ Pending |
+| 22 | `WorkspaceScreen` double-fetches on first mount | ⏳ Pending |
+| 23 | No date validation on `MoverRequestFormScreen` | ⏳ Pending |
+| 24 | No client-side validation on mobile `RegisterScreen` | ⏳ Pending |
+| 25 | Missing active-flag guards on `PropertyDetailScreen` | ⏳ Pending |
+| 26 | `ThemeContext` memoization doesn't actually memoize | ⏳ Pending |
+| 27 | No `React.memo`/stable `renderItem` on mobile list rows | ⏳ Pending |
+
+Excluded from this list by design: mobile's orphaned review-list API functions (`fetchPropertyReviews`/`fetchMoverById`) are a missing feature (no review-list screen exists on mobile at all), not a bug - left for a separate future request.
 
 ## Next
 
