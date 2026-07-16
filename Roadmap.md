@@ -81,6 +81,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Stale property ratings after account deletion**: deleting a user bulk-removed their reviews in a way that skipped the hook recalculating a property's rating, so a review left on someone *else's* property kept inflating/deflating that property's rating forever after the reviewer's account was gone. Now recomputes every affected other-owned property's rating explicitly after deletion; also fixed a second gap in the same function that never invalidated the properties response cache at all.
 - **Feedback auto-published without consent**: responding to any feedback unconditionally set `isPublic = true` with no submitter opt-in anywhere - a private complaint had no way to stay private once an admin responded. Added an `allowPublicSharing` opt-in (default off) at submission time, exposed as a checkbox on both web and mobile; responding now only publishes it if the submitter opted in.
 - **No state-machine validation on status transitions**: `updateInquiry`/`updateViewingRequestStatus`/`updateMoverRequestStatus` only ever checked actor authorization, never the current status - an owner could "approve" a viewing request already rejected/cancelled/completed. Added a shared `assertValidTransition` helper plus a per-model allowed-from map, reused across all three controllers.
+- **Open-viewing requests never review-prompted/completed** (Tier 1, final item): the review-prompt job only queried on `requestedDate`, which "open"-type viewings (auto-approved, no fixed date) never set, so they sat at `approved` forever with the tenant never nudged to review. Added a second query branch anchored on `createdAt` instead, with a configurable delay (default 48h) before treating one as likely-completed. This closes out every backend correctness bug from the health-check appraisal.
 
 ## General health-check remediation — status
 
@@ -94,7 +95,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 3 | Stale property ratings after account deletion | ✅ Done |
 | 4 | Feedback auto-published without submitter consent | ✅ Done |
 | 5 | No state-machine validation on status transitions | ✅ Done |
-| 6 | Open-viewing requests never review-prompted/completed | ⏳ Pending |
+| 6 | Open-viewing requests never review-prompted/completed | ✅ Done |
 | 7 | Mover rating is a dead, non-functional feature | ⏳ Pending |
 | 8 | `AuthSession` rows never expire (no TTL) | ⏳ Pending |
 | 9 | Push-notification failures bypass the shared logger | ⏳ Pending |
