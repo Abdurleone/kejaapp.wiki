@@ -83,6 +83,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **No state-machine validation on status transitions**: `updateInquiry`/`updateViewingRequestStatus`/`updateMoverRequestStatus` only ever checked actor authorization, never the current status - an owner could "approve" a viewing request already rejected/cancelled/completed. Added a shared `assertValidTransition` helper plus a per-model allowed-from map, reused across all three controllers.
 - **Open-viewing requests never review-prompted/completed** (Tier 1, final item): the review-prompt job only queried on `requestedDate`, which "open"-type viewings (auto-approved, no fixed date) never set, so they sat at `approved` forever with the tenant never nudged to review. Added a second query branch anchored on `createdAt` instead, with a configurable delay (default 48h) before treating one as likely-completed. This closes out every backend correctness bug from the health-check appraisal.
 - **Mover rating is a dead feature** (Tier 2, first hygiene item): nothing ever writes `Mover.ratingAverage`/`ratingCount` (no mover-review system exists), so every mover sits at 0 forever - the `minRating` filter always silently returned zero results, and the default sort degraded to alphabetical. Removed the non-functional filter and its "Min rating" dropdown on web (mobile never had it); default sort is now `-verified name`.
+- **`AuthSession` rows never expire**: every login/refresh creates a row (token rotation) but revoked/expired ones were only ever marked, never deleted - unbounded growth on an actively-used app. Changed `expiresAt` to a TTL index so MongoDB auto-prunes expired sessions. Note for anyone running an existing deployment: MongoDB won't auto-upgrade an already-existing plain index to TTL - drop `expiresAt_1` once and let `autoIndex` recreate it; a fresh database needs no extra step.
 
 ## General health-check remediation — status
 
@@ -98,7 +99,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 5 | No state-machine validation on status transitions | ✅ Done |
 | 6 | Open-viewing requests never review-prompted/completed | ✅ Done |
 | 7 | Mover rating is a dead, non-functional feature | ✅ Done |
-| 8 | `AuthSession` rows never expire (no TTL) | ⏳ Pending |
+| 8 | `AuthSession` rows never expire (no TTL) | ✅ Done |
 | 9 | Push-notification failures bypass the shared logger | ⏳ Pending |
 | 10 | Missing pagination on 6 backend list endpoints | ⏳ Pending |
 | 11 | Row-level action errors nuke the whole list (3 web pages) | ⏳ Pending |
