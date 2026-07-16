@@ -80,6 +80,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Public property endpoints leaking owner PII**: `GET /api/properties`/`:id` are fully unauthenticated, yet populated every listing's owner with their real account email/phone, bypassing the `contact` sub-document that exists specifically so an owner controls how (or whether) they're reached directly. Split the populate projection so the public endpoints only ever see name/role/verified; authenticated owner-facing endpoints (managing your own listing) keep the fuller one.
 - **Stale property ratings after account deletion**: deleting a user bulk-removed their reviews in a way that skipped the hook recalculating a property's rating, so a review left on someone *else's* property kept inflating/deflating that property's rating forever after the reviewer's account was gone. Now recomputes every affected other-owned property's rating explicitly after deletion; also fixed a second gap in the same function that never invalidated the properties response cache at all.
 - **Feedback auto-published without consent**: responding to any feedback unconditionally set `isPublic = true` with no submitter opt-in anywhere - a private complaint had no way to stay private once an admin responded. Added an `allowPublicSharing` opt-in (default off) at submission time, exposed as a checkbox on both web and mobile; responding now only publishes it if the submitter opted in.
+- **No state-machine validation on status transitions**: `updateInquiry`/`updateViewingRequestStatus`/`updateMoverRequestStatus` only ever checked actor authorization, never the current status - an owner could "approve" a viewing request already rejected/cancelled/completed. Added a shared `assertValidTransition` helper plus a per-model allowed-from map, reused across all three controllers.
 
 ## General health-check remediation — status
 
@@ -92,7 +93,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 2 | Public property endpoints leak owner email/phone | ✅ Done |
 | 3 | Stale property ratings after account deletion | ✅ Done |
 | 4 | Feedback auto-published without submitter consent | ✅ Done |
-| 5 | No state-machine validation on status transitions | ⏳ Pending |
+| 5 | No state-machine validation on status transitions | ✅ Done |
 | 6 | Open-viewing requests never review-prompted/completed | ⏳ Pending |
 | 7 | Mover rating is a dead, non-functional feature | ⏳ Pending |
 | 8 | `AuthSession` rows never expire (no TTL) | ⏳ Pending |
