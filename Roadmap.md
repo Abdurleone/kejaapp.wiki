@@ -98,6 +98,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **No min≤max validation on the price filter** (Tier 4, final item - closes Tier 4): Discover's price filter silently returned "No rentals found" for an inverted range (min higher than max) with no explanation. Added a client-side check blocking the apply and showing "Min rent can't be greater than max rent." inline. Verified live: entered an inverted range, confirmed the error and that no request was re-issued; corrected it and confirmed the error cleared and the filter applied normally. This closes out every frontend finding (correctness and hygiene) from the health-check appraisal - remaining work is mobile correctness and hygiene (Tiers 5-6).
 - **Mobile Admin search: no debounce, no race guard** (Tier 5, first mobile item): worse than the web equivalent fixed earlier - `AdminScreen.js` fired a request per keystroke *and* had no active-flag cancellation, so an out-of-order response could silently revert the list to an earlier, narrower query's results. Applied the same debounce+active-flag pattern already used by mobile's `MoversScreen` county filter. Debounce/race regression tests kept in their own file per this suite's documented real-timer-test isolation convention. Not verified on a live emulator this round.
 - **`WorkspaceScreen` double-fetches on first mount**: a mount-only effect and a separate `navigation.addListener("focus", ...)` effect both fired on initial mount (React Navigation's first "focus" happens on mount too), issuing 4 concurrent requests instead of 2. Replaced both with a single `useFocusEffect`, matching `NotificationsScreen.js`'s existing "reload on every focus" pattern - picked up an active-flag guard for free in the same refactor. Regression test proven by temporarily reintroducing the old double-effect bug (failed with 2 calls) then restoring the fix (passes with 1). Not verified on a live emulator this round.
+- **No date validation on `MoverRequestFormScreen`**: the "Preferred date" field was a raw text input with a placeholder hint and no format/range check, unlike `ViewingRequestFormScreen`'s real `DateTimePicker` + `minimumDate` + validity guard. Replaced it with the same picker pattern (native on iOS/Android, text fallback on web) plus a client-side check rejecting dates before today - kept optional with no fixed lead time, since a preferred move date isn't the same kind of commitment as a scheduled viewing slot. Regression tests proven via `git stash` to fail pre-fix and pass post-fix. Not verified on a live emulator this round.
 
 ## General health-check remediation — status
 
@@ -128,7 +129,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 20 | No min≤max validation on the price filter | ✅ Done |
 | 21 | No debounce/race guard on mobile Admin search | ✅ Done |
 | 22 | `WorkspaceScreen` double-fetches on first mount | ✅ Done |
-| 23 | No date validation on `MoverRequestFormScreen` | ⏳ Pending |
+| 23 | No date validation on `MoverRequestFormScreen` | ✅ Done |
 | 24 | No client-side validation on mobile `RegisterScreen` | ⏳ Pending |
 | 25 | Missing active-flag guards on `PropertyDetailScreen` | ⏳ Pending |
 | 26 | `ThemeContext` memoization doesn't actually memoize | ⏳ Pending |
