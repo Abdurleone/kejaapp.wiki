@@ -91,6 +91,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **`aria-hidden`/`role=status` conflict, 11 spots**: every loading skeleton except the property-listing one put `aria-hidden="true"` on the same element as `role="status"`, silently removing the loading announcement from the accessibility tree entirely across 7 files. Fixed all 11 to match the one skeleton that already had it right; added `docs/accessibility-statement.md` per its own review policy.
 - **No debounce on web Admin user search**: every keystroke fired its own request, hammering the backend for a fast typist. Applied the same debounce pattern already used on mobile's `MoversScreen` county filter. Verified live via real network-request tracing: typing "jane" now fires exactly one request instead of four.
 - **Anonymous `PropertyDetailPage` fires a guaranteed-401 favorites call**: unlike `DiscoverPage`, this page's favorites-check effect never gated on `signedIn`, so every anonymous visitor silently triggered a doomed `GET /api/favorites`. Added the same guard `DiscoverPage` already had. Verified live: opened a property detail page as a genuinely anonymous browser session, confirmed zero favorites requests fired.
+- **No future-date validation on scheduled viewing requests** (Tier 3, final item - closes Tier 3): the client only checked that the requested date parsed, not that it was actually in the future - keyboard/paste entry could bypass the `datetime-local` input's `min` hint and submit a past date. Verified live that the backend already rejected a past date server-side, so this closed the client-side gap only. This closes out every frontend correctness bug from the health-check appraisal - remaining work is frontend hygiene and mobile correctness/hygiene (Tiers 4-6).
 
 ## General health-check remediation — status
 
@@ -114,7 +115,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 13 | `aria-hidden`/`role=status` conflict, 11 spots (web) | ✅ Done |
 | 14 | No debounce on web Admin user search | ✅ Done |
 | 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ✅ Done |
-| 16 | No future-date validation on viewing requests | ⏳ Pending |
+| 16 | No future-date validation on viewing requests | ✅ Done |
 | 17 | Dead code in `frontend/app-utils` | ⏳ Pending |
 | 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ⏳ Pending |
 | 19 | Median-rent calculation bug (even-length arrays) | ⏳ Pending |
