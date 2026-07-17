@@ -99,6 +99,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Mobile Admin search: no debounce, no race guard** (Tier 5, first mobile item): worse than the web equivalent fixed earlier - `AdminScreen.js` fired a request per keystroke *and* had no active-flag cancellation, so an out-of-order response could silently revert the list to an earlier, narrower query's results. Applied the same debounce+active-flag pattern already used by mobile's `MoversScreen` county filter. Debounce/race regression tests kept in their own file per this suite's documented real-timer-test isolation convention. Not verified on a live emulator this round.
 - **`WorkspaceScreen` double-fetches on first mount**: a mount-only effect and a separate `navigation.addListener("focus", ...)` effect both fired on initial mount (React Navigation's first "focus" happens on mount too), issuing 4 concurrent requests instead of 2. Replaced both with a single `useFocusEffect`, matching `NotificationsScreen.js`'s existing "reload on every focus" pattern - picked up an active-flag guard for free in the same refactor. Regression test proven by temporarily reintroducing the old double-effect bug (failed with 2 calls) then restoring the fix (passes with 1). Not verified on a live emulator this round.
 - **No date validation on `MoverRequestFormScreen`**: the "Preferred date" field was a raw text input with a placeholder hint and no format/range check, unlike `ViewingRequestFormScreen`'s real `DateTimePicker` + `minimumDate` + validity guard. Replaced it with the same picker pattern (native on iOS/Android, text fallback on web) plus a client-side check rejecting dates before today - kept optional with no fixed lead time, since a preferred move date isn't the same kind of commitment as a scheduled viewing slot. Regression tests proven via `git stash` to fail pre-fix and pass post-fix. Not verified on a live emulator this round.
+- **No client-side validation on mobile `RegisterScreen`**: no required-field, email-format, or minimum-password-length check before calling `register()`, unlike web's `AuthModal` (HTML5 `required`/`type=email`). Added checks mirroring the backend's `registerUserSchema` (non-blank name/username, basic email format, 8-character password minimum). 4 regression tests, one per check, each proven via `git stash` to fail pre-fix and pass post-fix. Not verified on a live emulator this round.
 
 ## General health-check remediation — status
 
@@ -130,7 +131,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 21 | No debounce/race guard on mobile Admin search | ✅ Done |
 | 22 | `WorkspaceScreen` double-fetches on first mount | ✅ Done |
 | 23 | No date validation on `MoverRequestFormScreen` | ✅ Done |
-| 24 | No client-side validation on mobile `RegisterScreen` | ⏳ Pending |
+| 24 | No client-side validation on mobile `RegisterScreen` | ✅ Done |
 | 25 | Missing active-flag guards on `PropertyDetailScreen` | ⏳ Pending |
 | 26 | `ThemeContext` memoization doesn't actually memoize | ⏳ Pending |
 | 27 | No `React.memo`/stable `renderItem` on mobile list rows | ⏳ Pending |
