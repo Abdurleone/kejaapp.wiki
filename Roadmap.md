@@ -95,6 +95,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Dead code removal in `frontend/app-utils`** (Tier 4, first hygiene item): removed 8 exports with zero real callers (`sortProperties`, `findPropertyById`, `summarizeReview`, `demoAccounts`/`getDemoEmailForRole`, `canRegisterRole`, `canUseTenantPropertyActions`, `fetchMoverById`, `fetchMyMoverRequests`), confirmed via repo-wide grep before deleting each - only ever referenced by the pre-Vitest regex-era test suite, or nothing at all. Also removed `roleGroups.publicRegistration`, left dead once its only reader was gone.
 - **Dead CSS removal**: removed the base `.property-detail` grid rule, its responsive override, and the `.owner-layout` grid rule from `frontend/styles.css` - confirmed via grep that neither `className` is used anywhere in `src/`. Updated the two `tests/responsive-css.test.js` assertions that had been regex-matching these exact dead rules.
 - **Median-rent calculation bug**: `summarizeProperties` picked the lower of the two middle values for an even-length rent list instead of averaging them, so Discover's "Median monthly rent" stat was silently wrong about half the time. Now averages the two middle values when the count is even. Regression test proven via `git stash` to fail pre-fix and pass post-fix.
+- **No min≤max validation on the price filter** (Tier 4, final item - closes Tier 4): Discover's price filter silently returned "No rentals found" for an inverted range (min higher than max) with no explanation. Added a client-side check blocking the apply and showing "Min rent can't be greater than max rent." inline. Verified live: entered an inverted range, confirmed the error and that no request was re-issued; corrected it and confirmed the error cleared and the filter applied normally. This closes out every frontend finding (correctness and hygiene) from the health-check appraisal - remaining work is mobile correctness and hygiene (Tiers 5-6).
 
 ## General health-check remediation — status
 
@@ -122,7 +123,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 17 | Dead code in `frontend/app-utils` | ✅ Done |
 | 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ✅ Done |
 | 19 | Median-rent calculation bug (even-length arrays) | ✅ Done |
-| 20 | No min≤max validation on the price filter | ⏳ Pending |
+| 20 | No min≤max validation on the price filter | ✅ Done |
 | 21 | No debounce/race guard on mobile Admin search | ⏳ Pending |
 | 22 | `WorkspaceScreen` double-fetches on first mount | ⏳ Pending |
 | 23 | No date validation on `MoverRequestFormScreen` | ⏳ Pending |
