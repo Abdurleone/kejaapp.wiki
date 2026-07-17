@@ -93,6 +93,7 @@ The canonical version of this list is the [README's Roadmap section](https://git
 - **Anonymous `PropertyDetailPage` fires a guaranteed-401 favorites call**: unlike `DiscoverPage`, this page's favorites-check effect never gated on `signedIn`, so every anonymous visitor silently triggered a doomed `GET /api/favorites`. Added the same guard `DiscoverPage` already had. Verified live: opened a property detail page as a genuinely anonymous browser session, confirmed zero favorites requests fired.
 - **No future-date validation on scheduled viewing requests** (Tier 3, final item - closes Tier 3): the client only checked that the requested date parsed, not that it was actually in the future - keyboard/paste entry could bypass the `datetime-local` input's `min` hint and submit a past date. Verified live that the backend already rejected a past date server-side, so this closed the client-side gap only. This closes out every frontend correctness bug from the health-check appraisal - remaining work is frontend hygiene and mobile correctness/hygiene (Tiers 4-6).
 - **Dead code removal in `frontend/app-utils`** (Tier 4, first hygiene item): removed 8 exports with zero real callers (`sortProperties`, `findPropertyById`, `summarizeReview`, `demoAccounts`/`getDemoEmailForRole`, `canRegisterRole`, `canUseTenantPropertyActions`, `fetchMoverById`, `fetchMyMoverRequests`), confirmed via repo-wide grep before deleting each - only ever referenced by the pre-Vitest regex-era test suite, or nothing at all. Also removed `roleGroups.publicRegistration`, left dead once its only reader was gone.
+- **Dead CSS removal**: removed the base `.property-detail` grid rule, its responsive override, and the `.owner-layout` grid rule from `frontend/styles.css` - confirmed via grep that neither `className` is used anywhere in `src/`. Updated the two `tests/responsive-css.test.js` assertions that had been regex-matching these exact dead rules.
 
 ## General health-check remediation — status
 
@@ -118,7 +119,7 @@ Tracking the 27 findings (plus the mobile regression above) from the follow-up a
 | 15 | Anonymous `PropertyDetailPage` fires guaranteed-401 call | ✅ Done |
 | 16 | No future-date validation on viewing requests | ✅ Done |
 | 17 | Dead code in `frontend/app-utils` | ✅ Done |
-| 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ⏳ Pending |
+| 18 | Dead CSS rules (`.property-detail`, `.owner-layout`) | ✅ Done |
 | 19 | Median-rent calculation bug (even-length arrays) | ⏳ Pending |
 | 20 | No min≤max validation on the price filter | ⏳ Pending |
 | 21 | No debounce/race guard on mobile Admin search | ⏳ Pending |
