@@ -15,10 +15,11 @@
 - Agency verification workflow, with admin approval/rejection.
 - A real notification inbox (web and mobile), plus proactive/scheduled nudges: stale inquiry/viewing-request reminders, upcoming-viewing reminders, post-viewing review prompts, and stale-listing nudges — delivered in-app and as mobile push notifications.
 - Saved location + radius searches for tenants, with an alert when a new listing matches one.
-- Movers are full accounts (a `mover` role), going through the same admin verification workflow as agencies. Landlords/agencies can mark specific movers as trusted affiliates; tenants see a property's affiliated movers plus general movers within a radius of it, and can send a service request directly to a mover, who can accept, decline, or complete it — and now sees a pickup-to-dropoff distance for each request, computed from the tenant's device location at request time against the destination property's coordinates.
+- Movers are full accounts (a `mover` role), going through the same admin verification workflow as agencies. Landlords/agencies can mark specific movers as trusted affiliates; tenants see a property's affiliated movers plus general movers within a radius of it, and can send a service request directly to a mover, who can accept, decline, or complete it — and now sees a pickup-to-dropoff distance for each request, computed from the tenant's device location at request time against the destination property's coordinates. Requests also carry a required home-size category (Studio/1BR/2BR/3BR/4BR+); when sent from a property page (drop-off already known), the tenant sees a price estimate weighing distance against home size — whichever is smaller (below a 10km threshold) plays a reduced role while the other dominates, on top of the mover's base price.
 - A "Verified agency" badge shown wherever a listing's owner is displayed (Discover cards, property detail), driven by the same admin-approval decision as agency verification.
 - Role-scoped property visibility: only tenants (and anonymous visitors) browse the general Discover list; landlords/agencies see and manage only their own listings everywhere, including full property detail pages; movers don't see property listings at all, only their service requests.
-- A notification bell (web nav, mobile bottom tab) showing the unread count, which clears the moment you open Notifications.
+- A notification bell (web nav, mobile bottom tab) showing the unread count, which clears the moment you open Notifications. Actionable notifications (a mover request for the addressed mover, a viewing/inquiry for the addressed property owner) also open straight into the relevant screen with that request highlighted, ready to act on.
+- Property owners can approve/reject viewing requests directly from a "Viewing requests" panel/segment on the Workspace tab (web and mobile), across all of their properties in one place — previously only possible via a raw API call despite the backend supporting it from the start.
 - Platform feedback from tenants, landlords, agencies, and movers, with admin responses published as public testimonials on the landing page.
 - Sign in with either your email or a username you choose at registration.
 
@@ -156,6 +157,7 @@ As a tenant, I want to request a viewing for a property, so that I can arrange a
 - Given I own the property, when a tenant requests a viewing, then I receive a notification.
 - Given I already have a pending or approved request for the same property, then a new request is rejected as a duplicate.
 - Given I am the property owner, when I approve/reject/cancel/complete a viewing request, then the requester receives a notification. Admins cannot view or manage viewing requests for any property.
+- Given I am a landlord or agency, when I open the "Viewing requests" panel/segment on the Workspace tab, then I see incoming viewing requests across all of my properties in one place and can approve or reject each directly.
 
 ### Agency Verification
 
@@ -189,6 +191,7 @@ As a user, I want to receive notifications for important account and listing act
 - Given an approved viewing's date has passed, when the scheduled sweep runs, then the viewing is marked `completed` and the tenant gets a one-time prompt to leave a review — unless they already reviewed that property, in which case the viewing is still marked completed but no prompt is sent.
 - Given a listing has been available for 14+ days with zero inquiries, when the scheduled sweep runs, then its owner gets a one-time nudge to refresh photos or price.
 - Given I've registered a mobile device and I'm signed in, when any of the above create a notification for me, then I also receive it as a push notification (best-effort — a failed push never blocks the underlying action).
+- Given a notification is about a mover request addressed to me (as the mover) or a viewing/inquiry addressed to me (as the property owner), when I open it, then I'm taken straight to the Movers or Workspace tab with that specific request highlighted, ready to act on, and the notification is marked read as a side effect. Given it isn't something I can act on, opening it stays read-only.
 
 ### Saved Searches
 
@@ -214,7 +217,7 @@ As a moving company, I want to create an account, get verified, and hear from te
 - Given I register with the `mover` role, when I submit my business profile, then it's saved to my account and immediately visible in the public mover directory, whether or not I'm verified yet.
 - Given I submit verification details as a mover, the workflow matches agency verification exactly: pending until reviewed, approved/rejected with a reason, and a notification either way — my listing keeps working the whole time, verification only adds a badge.
 - Given I am a landlord or agency, when I mark a mover as an affiliate (or remove one), then that mover shows up (or stops showing up) under "Recommended by the owner" on my properties' detail pages.
-- Given I am a tenant, when I send a service request to a mover (optionally from a property page), then the mover receives it as pending.
+- Given I am a tenant, when I send a service request to a mover (optionally from a property page), then the mover receives it as pending. I must choose a home-size category (Studio/1BR/2BR/3BR/4BR+); if the request is tied to a property (drop-off already known), I also see a price estimate weighing distance against home size — whichever is smaller, below a fixed threshold, plays a reduced role while the other dominates, on top of the mover's base price.
 - Given I am the mover who received a request, when I accept, decline, or complete it (optionally with a response), then the tenant is notified. Given I am the tenant, I can also cancel my own pending request.
 - Given I am a tenant sending a request and I grant location access, then the mover sees an estimated pickup-to-dropoff distance on that request, computed against the destination property's coordinates. Given I decline location access (or it's unavailable), then the request still sends fine, it just shows no distance.
 - Given I am a mover, when I check my Dashboard, then I see my verification status and a breakdown of received requests by status.

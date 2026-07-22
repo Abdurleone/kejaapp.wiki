@@ -90,8 +90,9 @@ GET    /api/inquiries/received                                landlord, agency (
 ```text
 GET    /api/viewings
 POST   /api/viewings
+GET    /api/viewings/received                                landlord, agency (across all their properties)
 PUT    /api/viewings/:id/status
-GET    /api/properties/:id/viewings
+GET    /api/properties/:id/viewings                          landlord, agency (per property)
 ```
 
 ## Notifications
@@ -172,10 +173,12 @@ GET    /api/properties/:id/movers                              affiliates + near
 
 ```text
 GET    /api/mover-requests                                     tenant (their own sent requests)
-POST   /api/mover-requests                                     tenant (accepts optional pickupLat/pickupLng)
+POST   /api/mover-requests                                     tenant (requires homeSize; accepts optional pickupLat/pickupLng)
 GET    /api/mover-requests/received                            mover (across all requests to them)
 PUT    /api/mover-requests/:id/status                          tenant (cancel only) or the receiving mover
 ```
+
+Responses for all four routes above include a `distanceKm`/`priceEstimate` pair — computed on read from the current pickup/property location and the request's `homeSize`, never persisted, so neither figure can go stale if a mover's base price changes later.
 
 `pickupLat`/`pickupLng` (both optional) capture the tenant's device location at request time. Every mover-request response includes a computed `distanceKm` whenever both that pickup point and the destination property's coordinates are available — it's never stored, so it can't go stale if a property's location changes.
 
