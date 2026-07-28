@@ -141,6 +141,7 @@ GET    /api/admin/users/:id
 GET    /api/admin/users/:id/summary
 GET    /api/admin/users/:id/status-history
 PUT    /api/admin/users/:id/status
+DELETE /api/admin/users/:id                                  full cascade delete; admin cannot target their own account
 GET    /api/admin/reviews
 GET    /api/admin/agencies/verifications
 PUT    /api/admin/agencies/verifications/:id/approve
