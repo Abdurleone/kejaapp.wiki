@@ -1,12 +1,12 @@
 # KejaApp Wiki
 
-KejaApp is a location-first rental platform for tenants, landlords, agencies, admins, and mover providers. It combines property listings, trusted agency verification, transparent pricing, reviews, notifications, platform feedback/testimonials, and relocation services — across a Node/Express/MongoDB backend, a React/Vite web app, and a React Native (Expo) mobile app.
+KejaApp is a location-first rental platform for tenants, landlords, agencies, admins, and mover providers. It combines property discovery, trusted verification, transparent pricing, notifications, and relocation workflows in one product.
 
-This wiki is a navigable version of the project's documentation. The [README](https://github.com/Abdurleone/kejaapp#readme) in the repo is still the single source of truth and gets updated first — if anything here looks out of date, trust the README and the code over this wiki.
+This wiki is a navigable companion to the repository documentation. The [README](https://github.com/Abdurleone/kejaapp#readme) is now the primary landing page for the project and is organized around quick start, project structure, development workflow, and documentation links. The wiki expands those areas into deeper reference material.
 
 ## Pages
 
-- **[Getting Started](Getting-Started)** — install, environment setup, running each package, Docker.
+- **[Getting Started](Getting-Started)** — prerequisites, install steps, local run commands, demo data, and Docker options.
 - **[Architecture](Architecture)** — project structure, backend implementation, frontend implementation.
 - **[Mobile App](Keja-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
 - **[Features and User Stories](Features-and-User-Stories)** — what the app does, written as acceptance criteria per role.

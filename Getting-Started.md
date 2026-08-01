@@ -1,10 +1,15 @@
 # Getting Started
 
+This page mirrors the repository README's quick-start flow and adds a little more detail for local setup.
+
 ## Prerequisites
 
-- Node.js (the CI pipeline runs Node 22 — use that or later)
-- A MongoDB instance: a local `mongod`, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster, or `docker compose up mongodb` (see [Deployment](Deployment))
-- Optional: Docker + Docker Compose, if you'd rather run the whole stack in containers
+- Node.js and npm
+- Docker and Docker Compose for the containerized stack
+- A MongoDB instance: a local `mongod`, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster, or the repo's compose stack
+- Optional Redis if you want the cache/rate-limit path enabled
+- Optional S3-compatible object storage for uploaded property images
+- Optional ClamAV for malware scanning
 
 ## Install
 
@@ -13,23 +18,21 @@ From the repo root:
 ```bash
 git clone https://github.com/Abdurleone/kejaapp.git
 cd kejaapp
-npm install
+npm --prefix backend install
+npm --prefix frontend install
+npm --prefix mobile install
 ```
-
-This installs dependencies for the root workspace plus each of `backend/`, `frontend/`, and `mobile/` (each has its own `package.json`/`package-lock.json`).
 
 ## Configure the backend
 
-```bash
-cp backend/.env.example backend/.env
-```
+The backend expects at minimum:
 
-Edit `backend/.env` and set at minimum:
+- `MONGODB_URI`
+- `JWT_SECRET`
 
-- `MONGODB_URI` — your MongoDB connection string
-- `JWT_SECRET` — a long random secret
+You can configure those from the backend environment file or from the environment directly. The repo's backend config loader is in [backend/config/env.js](https://github.com/Abdurleone/kejaapp/blob/main/backend/config/env.js).
 
-For local development, `DB_REQUIRED=false` (the default in `.env.example`) lets the API start even if MongoDB is temporarily unreachable — health checks and non-DB routes stay up while you fix the connection, but database-backed routes will fail until it connects.
+For local development, the backend can start in a degraded state if MongoDB is not reachable yet, while database-backed routes remain unavailable until the connection is restored.
 
 ## Run the backend
 
@@ -55,7 +58,7 @@ The API is available at `http://localhost:5000`.
 npm run frontend
 ```
 
-Starts the Vite dev server on `http://localhost:5173` (or the next open port, printed to the console, if that one's taken). The backend's development CORS config already allows these local frontend ports.
+Starts the Vite dev server on `http://localhost:5173` (or the next open port, printed to the console, if that port is taken).
 
 Build for production:
 
@@ -103,7 +106,9 @@ cp .env.example .env   # set JWT_SECRET
 docker compose up --build
 ```
 
-Runs backend, frontend, MongoDB, and Redis together. Frontend at `http://localhost:8080`, backend at `http://localhost:5000`. See **[Deployment](Deployment)** for details on the containers, health checks, and object storage.
+Runs backend, frontend, MongoDB, Redis, and ClamAV together. Frontend is available at `http://localhost:8080`, and the backend at `http://localhost:5000`.
+
+See **[Deployment](Deployment)** for container details, health checks, and the object-storage path.
 
 ## Next steps
 
