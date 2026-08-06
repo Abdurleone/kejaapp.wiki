@@ -53,6 +53,8 @@ MongoDB is **not** provisioned — bring your own Atlas (or other) connection st
 
 **Known limitations:** both services spin down after 15 min idle on the free plan (cold start on next request, though uploaded images aren't affected if using the `s3` driver); single backend instance (no horizontal scaling, though Redis-backed rate limiting already supports it if you scale up); auto-deploys on push with no CI gate (a red `main` doesn't block a Render deploy unless you disable auto-deploy). This Blueprint (backend + frontend + Redis) is entirely on free plans — malware scanning (ClamAV) is deliberately left off this path since it needs more RAM than the free plan allows; uploads just skip scanning rather than erroring (see `docs/devops.md` for adding it back on a paid plan).
 
+**Error tracking (Sentry):** `backend/instrument.js` initializes Sentry only if `SENTRY_DSN` is set (same "empty = disabled" convention as `REDIS_URL`/`CLAMAV_HOST`/`GOOGLE_CLIENT_ID`); `backend/app.js` wires `Sentry.setupExpressErrorHandler` so only errors that already reach the app's own 5xx error handler get reported. Create a project at [sentry.io](https://sentry.io) and set `SENTRY_DSN` on **kejaapp-backend** to enable it — unset means errors are only logged locally, same as before.
+
 ## Object storage
 
 Render (and Kubernetes) have no reliable persistent disk, so `backend/services/fileStorageService.js` supports two drivers via `STORAGE_DRIVER`:
