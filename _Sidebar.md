@@ -14,6 +14,7 @@
 **Project**
 - [Testing](Testing)
 - [Deployment](Deployment)
+- [Live](Live)
 - [Contributing](Contributing)
 - [Governance and Policies](Governance-and-Policies)
 - [Roadmap](Roadmap)

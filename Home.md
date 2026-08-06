@@ -14,6 +14,7 @@ This wiki is a navigable companion to the repository documentation. The [README]
 - **[Authentication](Authentication)** — JWT/refresh-token flow, email-or-username login, registration, and Google Sign-In (live on web; mobile pending Google Cloud Console setup).
 - **[Testing](Testing)** — how to run backend/frontend/mobile tests and linters.
 - **[Deployment](Deployment)** — Docker Compose, Render, and Kubernetes deployment paths.
+- **[Live](Live)** — what's actually deployed and working right now, and what's still pending.
 - **[Contributing](Contributing)** — how to propose a change, code style, PR process.
 - **[Troubleshooting](Troubleshooting)** — common MongoDB/Expo setup issues.
 - **[Governance and Policies](Governance-and-Policies)** — Code of Ethics, Terms of Service, Data Protection Policy, ISO 27001 self-assessment, and the rest of the `docs/` policy set.
