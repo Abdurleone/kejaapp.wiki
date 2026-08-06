@@ -11,7 +11,7 @@ This wiki is a navigable companion to the repository documentation. The [README]
 - **[Mobile App](Keja-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
 - **[Features and User Stories](Features-and-User-Stories)** — what the app does, written as acceptance criteria per role.
 - **[API Reference](API-Reference)** — every backend route, grouped by resource.
-- **[Authentication](Authentication)** — JWT/refresh-token flow, email-or-username login, registration.
+- **[Authentication](Authentication)** — JWT/refresh-token flow, email-or-username login, registration, and Google Sign-In (live on web; mobile pending Google Cloud Console setup).
 - **[Testing](Testing)** — how to run backend/frontend/mobile tests and linters.
 - **[Deployment](Deployment)** — Docker Compose, Render, and Kubernetes deployment paths.
 - **[Contributing](Contributing)** — how to propose a change, code style, PR process.
@@ -27,7 +27,7 @@ This wiki is a navigable companion to the repository documentation. The [README]
 | Backend | Node.js, Express, MongoDB (Mongoose) |
 | Web frontend | React 19 + Vite, manual routing (no react-router) |
 | Mobile | React Native (Expo), iOS + Android from one codebase |
-| Auth | JWT + HTTP-only refresh-token cookies, login by email or username |
+| Auth | JWT + HTTP-only refresh-token cookies, login by email/username or Google Sign-In (web; mobile pending) |
 | Tests | Node's built-in `node:test` (backend, frontend), Jest + RNTL (mobile) |
 | License | All rights reserved (source-available, [see LICENSE](https://github.com/Abdurleone/kejaapp/blob/main/LICENSE)) |
 
