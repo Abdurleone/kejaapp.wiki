@@ -62,6 +62,7 @@ docs/
 ├── data-protection-impact-assessment.md
 ├── incident-response-plan.md
 ├── records-retention-and-protection-policy.md
+├── database-access-policy.md
 ├── iso27001-statement-of-applicability.md
 ├── accessibility-statement.md
 ├── qa-qc-report.md
