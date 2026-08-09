@@ -65,6 +65,7 @@ docs/
 ├── records-retention-and-protection-policy.md
 ├── database-access-policy.md
 ├── iso27001-statement-of-applicability.md
+├── soc2-readiness-assessment.md
 ├── accessibility-statement.md
 ├── qa-qc-report.md
 ├── demo-credentials.md
