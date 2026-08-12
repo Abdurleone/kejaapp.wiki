@@ -5,7 +5,7 @@ The canonical, always-up-to-date contributing guide lives in the repo:
 
 ## Quick summary
 
-1. Fork/branch, `npm install`, `cp backend/.env.example backend/.env` and fill in `MONGODB_URI`/`JWT_SECRET` — see [Getting Started](Getting-Started).
+1. Fork/branch, `npm --prefix backend install && npm --prefix frontend install && npm --prefix mobile install` (the root `package.json` has no `workspaces` field, so a plain root `npm install` doesn't install any of the three packages), `cp backend/.env.example backend/.env` and fill in `MONGODB_URI`/`JWT_SECRET` — see [Getting Started](Getting-Started).
 2. Make your change, matching existing patterns in the file/area you're editing (see [Architecture](Architecture)).
 3. Before opening a PR, run whichever package(s) you touched:
    ```bash

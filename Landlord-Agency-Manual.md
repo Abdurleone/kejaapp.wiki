@@ -51,4 +51,4 @@ Verification documents and business details you submit are visible only to admin
 
 ## 8. Deleting your account
 
-Account page → type `DELETE` → confirm. This removes your profile, your listings, inquiries/viewing requests/reviews tied to those listings, agency verification records, and notifications. See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/data-protection-policy.md#9-retention-and-deletion) for the exact scope.
+See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a landlord/agency, this removes your profile, your listings, inquiries/viewing requests/reviews tied to those listings, agency verification records, and notifications. See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/data-protection-policy.md#9-retention-and-deletion) for the exact scope.
