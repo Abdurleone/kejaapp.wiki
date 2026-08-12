@@ -58,30 +58,23 @@ mobile/
 └── README.md
 
 docs/
-├── code-of-ethics.md
-├── terms-of-service.md
-├── acceptable-use-policy.md
-├── dispute-resolution-policy.md
-├── data-protection-policy.md
-├── cookie-policy.md
-├── records-of-processing-activities.md
-├── data-protection-impact-assessment.md
-├── incident-response-plan.md
-├── records-retention-and-protection-policy.md
-├── database-access-policy.md
-├── iso27001-statement-of-applicability.md
-├── soc2-readiness-assessment.md
-├── accessibility-statement.md
-├── qa-qc-report.md
-├── demo-credentials.md
-├── user-manual/         # general + one manual per role
-├── devops.md
-├── scaling-load-balancing.md
-├── kejaapp-insomnia.json
-├── home.md, _Sidebar.md, _Footer.md         # wiki source pages
-└── Getting-Started.md, Architecture.md, Authentication.md, Deployment.md,
-    Features-and-User-Stories.md, Testing.md, Troubleshooting.md,
-    API-Reference.md, Roadmap.md, Governance-and-Policies.md, Keja-App.md   # mirrored to the wiki, this is the master copy
+├── compliance/          # legal/privacy/security - code-of-ethics.md, terms-of-service.md,
+│                        # acceptable-use-policy.md, dispute-resolution-policy.md,
+│                        # data-protection-policy.md, cookie-policy.md,
+│                        # records-of-processing-activities.md, data-protection-impact-assessment.md,
+│                        # incident-response-plan.md, records-retention-and-protection-policy.md,
+│                        # iso27001-statement-of-applicability.md, accessibility-statement.md,
+│                        # Governance-and-Policies.md (the hub - mirrored to the wiki)
+├── dev/                 # engineering/ops reference - API-Reference.md, Architecture.md,
+│                        # Authentication.md, Deployment.md, Getting-Started.md, Testing.md,
+│                        # Troubleshooting.md, devops.md, scaling-load-balancing.md,
+│                        # kejaapp-insomnia.json (all but the last two mirrored to the wiki)
+├── project/             # project status/meta - Roadmap.md, live.md, qa-qc-report.md,
+│                        # demo-credentials.md, Features-and-User-Stories.md
+│                        # (Roadmap.md and Features-and-User-Stories.md mirrored to the wiki)
+├── user-manual/         # general + one manual per role - mirrored to the wiki
+└── home.md, _Sidebar.md, _Footer.md, Keja-App.md   # wiki-navigation source pages,
+                         # stay flat since they're GitHub-wiki chrome, not content
 
 k8s/           Kubernetes manifests (see Deployment)
 docker-compose.yml
@@ -143,7 +136,7 @@ The web frontend (`frontend/`) is a React 19 + Vite single-page app with **manua
 - Movers: excluded from property listings/detail pages entirely (framed as transportation facilitators who work from requests/notifications) — see their own profile/received-requests dashboard on the Movers tab instead of the directory everyone else sees there.
 - Admins: user management console only — no listing creation/editing capability anywhere in the app or API, though they can still open a property detail page directly (this is enforced on the backend for creation/editing, and on the frontend for the ownership/role checks above).
 
-**Caching**: several `fetch*` helpers in `app-utils/api.js` cache their result in-memory for 15–60 seconds (see the full list in [`docs/scaling-load-balancing.md`](https://github.com/Abdurleone/kejaapp/blob/main/docs/scaling-load-balancing.md#caching)) to avoid redundant refetches on remount. Writes invalidate the relevant cache prefix; login/logout/register/account-deletion clear everything.
+**Caching**: several `fetch*` helpers in `app-utils/api.js` cache their result in-memory for 15–60 seconds (see the full list in [`docs/scaling-load-balancing.md`](https://github.com/Abdurleone/kejaapp/blob/main/docs/dev/scaling-load-balancing.md#caching)) to avoid redundant refetches on remount. Writes invalidate the relevant cache prefix; login/logout/register/account-deletion clear everything.
 
 ## Mobile app
 
