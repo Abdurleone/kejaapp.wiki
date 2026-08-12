@@ -1,7 +1,7 @@
 # Contributing
 
 The canonical, always-up-to-date contributing guide lives in the repo:
-[CONTRIBUTING.md](https://github.com/Abdurleone/kejaapp/blob/main/CONTRIBUTING.md). This page is a quick summary — if anything here conflicts with it, trust the repo file.
+[CONTRIBUTING.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/CONTRIBUTING.md). This page is a quick summary — if anything here conflicts with it, trust the repo file.
 
 ## Quick summary
 
@@ -19,7 +19,7 @@ The canonical, always-up-to-date contributing guide lives in the repo:
 
 ## Code of Conduct
 
-Participation in this project means agreeing to the [Code of Conduct](https://github.com/Abdurleone/kejaapp/blob/main/CODE_OF_CONDUCT.md) (Contributor Covenant v2.1).
+Participation in this project means agreeing to the [Code of Conduct](https://github.com/Abdurleone/kejaapp/blob/main/docs/CODE_OF_CONDUCT.md) (Contributor Covenant v2.1).
 
 ## Reporting bugs / requesting features
 
@@ -27,4 +27,4 @@ Use the repo's [issue templates](https://github.com/Abdurleone/kejaapp/issues/ne
 
 ## Security vulnerabilities
 
-**Don't** open a public issue for these — see [SECURITY.md](https://github.com/Abdurleone/kejaapp/blob/main/SECURITY.md) for how to report privately via GitHub Security Advisories.
+**Don't** open a public issue for these — see [SECURITY.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/SECURITY.md) for how to report privately via GitHub Security Advisories.

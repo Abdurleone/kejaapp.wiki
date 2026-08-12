@@ -55,7 +55,7 @@ See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main
 - **In-app**: Feedback (web: its own tab; on mobile, via **More → Feedback**).
 - **Data/privacy questions or rights requests**: `privacy@kejaapp.com` (see the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/data-protection-policy.md#10-data-subject-rights)).
 - **A dispute with another user, or an appeal of an account action**: see the [Dispute Resolution & Complaints Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/dispute-resolution-policy.md).
-- **Security vulnerability reports**: see [SECURITY.md](https://github.com/Abdurleone/kejaapp/blob/main/SECURITY.md).
+- **Security vulnerability reports**: see [SECURITY.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/SECURITY.md).
 - **Accessibility barriers**: see the [Accessibility Statement](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/accessibility-statement.md).
 
 ## 8. Troubleshooting
