@@ -1,6 +1,6 @@
 # What's Live
 
-A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-06.
+A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-17.
 
 ## Live URLs
 
@@ -16,7 +16,7 @@ A snapshot of what's actually deployed and working right now, separate from the 
 | Frontend (Render static site) | Live, free plan |
 | Redis (Render managed Key Value) | Live, free plan — rate limiting/caching |
 | MongoDB | Atlas cluster (external to Render, not on a free Render product) |
-| Object storage (property images) | Backblaze B2, S3-compatible, free tier. **Uploads are currently broken in production** — `S3_ENDPOINT` on Render is a bare hostname instead of a full URL, so every upload 500s with an opaque AWS SDK `TypeError: Invalid URL`. `config/env.js` now validates this at startup rather than failing silently on first use, but the actual value on Render still needs correcting — see "What's pending" |
+| Object storage (property images) | Backblaze B2, S3-compatible, free tier. **Live and verified** — found broken via a live Playwright run against production (`S3_ENDPOINT`, then `S3_PUBLIC_BASE_URL`, were both bare hostnames instead of full URLs), fixed in Render's dashboard and in code (`config/env.js` now validates both at startup). Confirmed working end-to-end with a real file upload through the production UI |
 | Malware scanning (ClamAV) | **Not deployed** — needs more RAM than the free plan allows; uploads skip scanning rather than erroring (`STORAGE_DRIVER`'s "empty = disabled" convention) |
 | CI (GitHub Actions) | Enabled, but every job fails immediately — an account-level GitHub billing lock, not a code issue. No automated CI actually runs right now. |
 | Kubernetes (`k8s/`) | Reference/alternative path only — not deployed anywhere, kept honest by CI's `k8s-smoke-test` job whenever CI runs |
@@ -42,7 +42,6 @@ System/Light/Dark on both web and mobile — System (OS-preference-following, li
 
 ## What's pending
 
-- **Production image uploads are broken (`S3_ENDPOINT` misconfigured)**: `kejaapp-backend`'s `S3_ENDPOINT` on Render is a bare hostname, not a full URL — every property-image upload 500s. Set it to the full Backblaze B2 endpoint URL (`https://s3.<region>.backblazeb2.com`, from the B2 bucket's own details page) and redeploy — worth double-checking the B2 application key itself is still valid while there. Highest-priority item on this list — everything else here is a missing optional feature, this one actively breaks a core flow.
 - **Sentry DSNs**: wired end-to-end on both backend (verified locally) and mobile (via the official Sentry wizard), but neither real DSN is set yet — set `SENTRY_DSN` on **kejaapp-backend** in Render, and `EXPO_PUBLIC_SENTRY_DSN` wherever mobile secrets are managed. Mobile production builds will also need a `SENTRY_AUTH_TOKEN` EAS secret for source-map upload.
 - **VAPID keys for web push**: verified working end-to-end locally, but no real key pair is set on **kejaapp-backend** yet. A live Playwright run against production found that `render.yaml` never even declared `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` as Blueprint vars (unlike `SENTRY_DSN`) — fixed, so Render's dashboard now prompts for them. Still need generating (`npx web-push generate-vapid-keys`) and setting.
 - **Mobile Google Sign-In**: register iOS (`com.kejaapp.mobile`, no cert needed) and Android (`com.kejaapp.mobile` + SHA-1 from `eas credentials`) OAuth client IDs in Google Cloud Console, then set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`/`EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID`/`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Needs the account owner's own EAS login first.
