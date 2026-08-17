@@ -9,6 +9,7 @@
 - [Architecture](Architecture)
 - [API Reference](API-Reference)
 - [Authentication](Authentication)
+- [Payments](Payments)
 - [Features and User Stories](Features-and-User-Stories)
 
 **Project**
