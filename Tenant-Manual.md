@@ -1,6 +1,6 @@
-# KejaApp User Manual — Tenants
+# JakezApp User Manual — Tenants
 
-For the canonical, most up-to-date version of this page, see [docs/user-manual/tenant-manual.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/tenant-manual.md) in the repo.
+For the canonical, most up-to-date version of this page, see [docs/user-manual/tenant-manual.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/user-manual/tenant-manual.md) in the repo.
 
 See the [General Guide](User-Manual) first for account creation, sign-in, notifications, and data/privacy basics common to every role.
 
@@ -46,7 +46,7 @@ Two ways to reach a mover:
 - From a property's **"Movers for this move"** section, tap **"Request service"** on a specific mover.
 - From **Movers** (its own tab on web; on mobile, via **More → Movers**), browse the full mover directory (filter by service type, county, rating) and request from any listed mover.
 
-You must choose a **home-size category** (Studio/1BR/2BR/3BR/4BR+) when requesting — it's how KejaApp gauges how much you're moving. KejaApp also asks your device for your current location (a one-time permission prompt) so the mover can see the approximate **pickup-to-drop-off distance** for your move; this part is entirely optional — declining the location prompt still lets you submit the request, just without the distance estimate. If your request is tied to a specific property (so your drop-off location is already known), you'll see a **price estimate** once you submit, weighing that distance against your home size — whichever is smaller counts less toward the total, on top of the mover's base price; requesting straight from the Movers directory (no property attached) skips this estimate since there's no drop-off to measure against yet. Your request appears in your own request history with its status (pending/accepted/declined/completed), and you can cancel a pending request yourself.
+You must choose a **home-size category** (Studio/1BR/2BR/3BR/4BR+) when requesting — it's how JakezApp gauges how much you're moving. JakezApp also asks your device for your current location (a one-time permission prompt) so the mover can see the approximate **pickup-to-drop-off distance** for your move; this part is entirely optional — declining the location prompt still lets you submit the request, just without the distance estimate. If your request is tied to a specific property (so your drop-off location is already known), you'll see a **price estimate** once you submit, weighing that distance against your home size — whichever is smaller counts less toward the total, on top of the mover's base price; requesting straight from the Movers directory (no property attached) skips this estimate since there's no drop-off to measure against yet. Your request appears in your own request history with its status (pending/accepted/declined/completed), and you can cancel a pending request yourself.
 
 ## 8. What you can't do as a tenant
 
@@ -54,8 +54,8 @@ You must choose a **home-size category** (Studio/1BR/2BR/3BR/4BR+) when requesti
 - View another user's account or moderate anything — that's an admin capability.
 - Process payments through the app — rent, deposits, and mover charges are arranged directly with the other party.
 
-If a landlord, agency, or mover doesn't hold up their end of an arrangement, KejaApp doesn't mediate that disagreement directly — see the [Dispute Resolution & Complaints Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/dispute-resolution-policy.md) for what support is and isn't available. If you believe someone violated the [Acceptable Use Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/acceptable-use-policy.md) (a fake listing, discriminatory treatment, harassment), that's reportable via Feedback (its own tab on web; on mobile, via **More → Feedback**).
+If a landlord, agency, or mover doesn't hold up their end of an arrangement, JakezApp doesn't mediate that disagreement directly — see the [Dispute Resolution & Complaints Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/dispute-resolution-policy.md) for what support is and isn't available. If you believe someone violated the [Acceptable Use Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/acceptable-use-policy.md) (a fake listing, discriminatory treatment, harassment), that's reportable via Feedback (its own tab on web; on mobile, via **More → Feedback**).
 
 ## 9. Deleting your account
 
-See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a tenant, this removes your profile, saved properties, inquiries, viewing requests, reviews, notifications, mover service requests, feedback submissions, and saved searches. See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/data-protection-policy.md#9-retention-and-deletion) for the full scope.
+See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a tenant, this removes your profile, saved properties, inquiries, viewing requests, reviews, notifications, mover service requests, feedback submissions, and saved searches. See the [Data Protection Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/data-protection-policy.md#9-retention-and-deletion) for the full scope.

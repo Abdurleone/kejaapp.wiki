@@ -1,8 +1,8 @@
 # Deployment
 
-KejaApp has three deployment-related setups: local Docker Compose, a Render Blueprint (the actual live production deployment), and Kubernetes manifests (a reference/alternative path, not currently deployed anywhere). MongoDB is **external** (Atlas or your own instance) in all three — nothing here provisions a database.
+JakezApp has three deployment-related setups: local Docker Compose, a Render Blueprint (the actual live production deployment), and Kubernetes manifests (a reference/alternative path, not currently deployed anywhere). MongoDB is **external** (Atlas or your own instance) in all three — nothing here provisions a database.
 
-For the full detail behind every section here, see [docs/devops.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/dev/devops.md) in the repo.
+For the full detail behind every section here, see [docs/devops.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/dev/devops.md) in the repo.
 
 ## CI
 
@@ -13,7 +13,7 @@ For the full detail behind every section here, see [docs/devops.md](https://gith
 - **mobile** — lint + test, runs independently in parallel — doesn't gate the docker/publish pipeline below.
 - **docker** — builds both images (no push) to catch Dockerfile regressions, gated on **backend**/**frontend** passing (not **mobile**).
 - **k8s-smoke-test** — gated on **docker**. Spins up a real `kind` cluster, installs `ingress-nginx`, applies the `k8s/` manifests, and verifies the whole stack through the ingress end-to-end (register, create a property, confirm public discovery) — the job that actually proves the manifests work together, not just that they build.
-- **publish** — on `main` only, gated on **docker** and **k8s-smoke-test**. Rebuilds and pushes both images to GHCR (`ghcr.io/<owner>/kejaapp-backend`, `kejaapp-frontend`), tagged `latest` and the commit SHA. This is what the Kubernetes manifests deploy — Render builds its own images directly from the Dockerfiles.
+- **publish** — on `main` only, gated on **docker** and **k8s-smoke-test**. Rebuilds and pushes both images to GHCR (`ghcr.io/<owner>/jakezapp-backend`, `jakezapp-frontend`), tagged `latest` and the commit SHA. This is what the Kubernetes manifests deploy — Render builds its own images directly from the Dockerfiles.
 
 ## Containers
 
@@ -37,23 +37,23 @@ Frontend at `http://localhost:8080`, backend at `http://localhost:5000`. Single 
 
 ## Deployment: Render — production
 
-This is the actual live deployed instance: `kejaapp-frontend.onrender.com` / `kejaapp-backend-7iu3.onrender.com`, both confirmed working end-to-end. `render.yaml` (repo root) is a [Render Blueprint](https://render.com/docs/blueprint-spec) defining:
+This is the actual live deployed instance: `jakezapp-frontend.onrender.com` / `jakezapp-backend.onrender.com`, both confirmed working end-to-end. `render.yaml` (repo root) is a [Render Blueprint](https://render.com/docs/blueprint-spec) defining:
 
-- **kejaapp-backend** — web service, built from `backend/Dockerfile`.
-- **kejaapp-frontend** — static site (`npm ci && npm run build`, publishes `frontend/dist`), with a catch-all SPA rewrite.
-- **kejaapp-redis** — Render's managed Redis-compatible Key Value service.
+- **jakezapp-backend** — web service, built from `backend/Dockerfile`.
+- **jakezapp-frontend** — static site (`npm ci && npm run build`, publishes `frontend/dist`), with a catch-all SPA rewrite.
+- **jakezapp-redis** — Render's managed Redis-compatible Key Value service.
 
 MongoDB is **not** provisioned — bring your own Atlas (or other) connection string.
 
 **First-time setup:**
 1. Render dashboard → **New > Blueprint**, point at this repo.
-2. Set `MONGODB_URI` on **kejaapp-backend** (the one secret the blueprint leaves blank). `JWT_SECRET` is auto-generated.
+2. Set `MONGODB_URI` on **jakezapp-backend** (the one secret the blueprint leaves blank). `JWT_SECRET` is auto-generated.
 3. Create an object storage bucket (see below) and set the five `sync: false` secrets: `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`.
 4. Deploy. If Render assigns different subdomains than the defaults baked into `render.yaml` (`CORS_ORIGIN`, `VITE_API_BASE_URL`), update those and redeploy.
 
 **Known limitations:** both services spin down after 15 min idle on the free plan (cold start on next request, though uploaded images aren't affected if using the `s3` driver); single backend instance (no horizontal scaling, though Redis-backed rate limiting already supports it if you scale up); auto-deploys on push with no CI gate (a red `main` doesn't block a Render deploy unless you disable auto-deploy). This Blueprint (backend + frontend + Redis) is entirely on free plans — malware scanning (ClamAV) is deliberately left off this path since it needs more RAM than the free plan allows; uploads just skip scanning rather than erroring (see `docs/devops.md` for adding it back on a paid plan).
 
-**Error tracking (Sentry):** `backend/instrument.js` initializes Sentry only if `SENTRY_DSN` is set (same "empty = disabled" convention as `REDIS_URL`/`CLAMAV_HOST`/`GOOGLE_CLIENT_ID`); `backend/app.js` wires `Sentry.setupExpressErrorHandler` so only errors that already reach the app's own 5xx error handler get reported. Create a project at [sentry.io](https://sentry.io) and set `SENTRY_DSN` on **kejaapp-backend** to enable it — unset means errors are only logged locally, same as before.
+**Error tracking (Sentry):** `backend/instrument.js` initializes Sentry only if `SENTRY_DSN` is set (same "empty = disabled" convention as `REDIS_URL`/`CLAMAV_HOST`/`GOOGLE_CLIENT_ID`); `backend/app.js` wires `Sentry.setupExpressErrorHandler` so only errors that already reach the app's own 5xx error handler get reported. Create a project at [sentry.io](https://sentry.io) and set `SENTRY_DSN` on **jakezapp-backend** to enable it — unset means errors are only logged locally, same as before.
 
 ## Object storage
 
@@ -72,7 +72,7 @@ AWS S3, Backblaze B2, and MinIO work the same way (MinIO/path-style-only provide
 
 | File | Purpose |
 |---|---|
-| `namespace.yaml` | the `kejaapp` namespace |
+| `namespace.yaml` | the `jakezapp` namespace |
 | `backend-configmap.yaml` | non-secret backend env vars |
 | `backend-secret.example.yaml` | template — copy to `backend-secret.yaml` (gitignored), fill in real values, never commit it |
 | `backend-deployment.yaml` | Deployment (2 replicas) + Service, liveness/readiness probes on `/api/health/live`/`/api/health/ready` |
@@ -83,11 +83,11 @@ AWS S3, Backblaze B2, and MinIO work the same way (MinIO/path-style-only provide
 | `backend-cronjob.yaml` | CronJob running the scheduled notification sweeps (`node scripts/runScheduledJobs.js`) every 15 minutes, reusing the same image/ConfigMap/Secret |
 | `ingress.yaml` | routes two hosts to the two Services — needs `ingress-nginx` |
 
-**Why two Ingress hosts instead of path-based routing:** the frontend reads `VITE_API_BASE_URL` at **build time** (baked into the static JS bundle by Vite), not at container start. Rather than rewrite the frontend to use a relative URL, `ingress.yaml` keeps two domains (`kejaapp.example.com` / `api.kejaapp.example.com`) — this is now a deliberate difference from Render (which consolidated onto one origin, see Deployment (Render) above), not a mirror of it; Kubernetes stays a genuinely two-origin deployment on purpose. The CI `publish` job's frontend image is baked for that exact placeholder API domain — using it as-is works out of the box; for your own domain, rebuild:
+**Why two Ingress hosts instead of path-based routing:** the frontend reads `VITE_API_BASE_URL` at **build time** (baked into the static JS bundle by Vite), not at container start. Rather than rewrite the frontend to use a relative URL, `ingress.yaml` keeps two domains (`jakezapp.example.com` / `api.jakezapp.example.com`) — this is now a deliberate difference from Render (which consolidated onto one origin, see Deployment (Render) above), not a mirror of it; Kubernetes stays a genuinely two-origin deployment on purpose. The CI `publish` job's frontend image is baked for that exact placeholder API domain — using it as-is works out of the box; for your own domain, rebuild:
 
 ```bash
-docker build --build-arg VITE_API_BASE_URL=https://api.<your-domain> -t ghcr.io/<owner>/kejaapp-frontend:latest ./frontend
-docker push ghcr.io/<owner>/kejaapp-frontend:latest
+docker build --build-arg VITE_API_BASE_URL=https://api.<your-domain> -t ghcr.io/<owner>/jakezapp-frontend:latest ./frontend
+docker push ghcr.io/<owner>/jakezapp-frontend:latest
 ```
 
 then update `CORS_ORIGIN` in `backend-configmap.yaml` to match.
