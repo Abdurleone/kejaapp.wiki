@@ -4,6 +4,8 @@ A snapshot of what's actually deployed and working right now, separate from the 
 
 **Recovered from a production outage since the last update**: `kejaapp-backend` briefly went fully down (crash-looping on a missing `MONGODB_URI` - a Render dashboard-only secret this service instance didn't have set). Confirmed fixed: `/api/health` now reports `database.status: "connected"`, and a full real-browser pass against the live URL confirms the app works end-to-end again. See [Roadmap](Roadmap)'s Completed section for the full incident writeup.
 
+**A real, currently-live bug is merged but NOT yet deployed** - see "What's pending" below for the full status. Pick this up first tomorrow.
+
 **Also caught while updating this page**: this page previously said the old two-origin setup (separate frontend/backend URLs) still applied - it doesn't. The two origins were consolidated a while back (see the repo's CHANGELOG.md "Consolidate Web + API onto One Render Origin" entry); this page just hadn't been updated to match since. Fixed below.
 
 ## Live URL
@@ -46,6 +48,7 @@ System/Light/Dark on both web and mobile — System (OS-preference-following, li
 
 ## What's pending
 
+- **Login fix (PR #276) merged to main but blocked from deploying by a Render/Google Cloud outage - resume here first**: loginUser was fixed so a Google-only account (real googleId, no password) attempting a password sign-in gets a clean "Invalid credentials" instead of a raw Mongoose "Path password is required" error - see CHANGELOG.md in the repo for the full root cause. Confirmed still NOT live as of 2026-08-20 ~17:00 UTC: a direct test against the real production /api/auth/login endpoint (a throwaway test account, created and cleaned up in the same live database, no real user affected) still returned the old raw error. Every Manual Deploy attempt failed with a "Service Unavailable" dialog and zero build logs - traced to a genuine Render status-page incident ("Deployment Issues," identified 16:12 UTC, upstream Google Cloud problem): free-tier Web Service builds/deploys/spin-up were deliberately disabled platform-wide while Render mitigates it. The currently-running container stayed healthy and served traffic throughout - just stuck on the pre-fix commit until Render lifts the freeze. Next step: check status.render.com for resolution, retry Manual Deploy, then re-verify.
 - **Sentry DSNs**: wired end-to-end on both backend and mobile (real events verified locally). Still need `SENTRY_DSN` set on **kejaapp-backend** in Render, and `EXPO_PUBLIC_SENTRY_DSN` as an EAS secret, before production errors actually reach Sentry. Mobile production builds will also need a `SENTRY_AUTH_TOKEN` EAS secret for source-map upload.
 - **Daraja credentials for Support KejaApp**: code is built, tested, and locally verified against the "not configured" state. The account owner already has a paybill/till; setting the real values in Render's dashboard is what's left (or confirming they already are - not re-verified this pass, since testing it live would trigger a real payment attempt). See [Payments](Payments).
 - **Mobile Google Sign-In**: register iOS (`com.kejaapp.mobile`, no cert needed) and Android (`com.kejaapp.mobile` + SHA-1 from `eas credentials`) OAuth client IDs in Google Cloud Console. Needs the account owner's own EAS login first.
