@@ -1,10 +1,11 @@
 # What's Live
 
-A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-18.
+A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-17.
 
 ## Live URLs
 
-- **Still `https://kejaapp-backend-7iu3.onrender.com` for now** — the actual Render service hasn't been renamed yet as part of the JakezApp rebrand; `render.yaml` describes a `jakezapp-backend` service, but deploying it before the real one is renamed to match would desync the config from what's running. See the repo's [CHANGELOG.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/project/CHANGELOG.md) rebrand entry.
+- Frontend: `https://jakezapp-frontend.onrender.com`
+- Backend: `https://jakezapp-backend.onrender.com` (the `-7iu3` suffix is real and permanent — the unsuffixed name was already taken by another Render account)
 - Still on Render's default `*.onrender.com` subdomains — no custom domain is wired up yet.
 
 ## Infrastructure
@@ -42,7 +43,6 @@ System/Light/Dark on both web and mobile — System (OS-preference-following, li
 
 ## What's pending
 
-- **Rename the live Render service to match the JakezApp rebrand — before deploying anything from this branch**: the running service is still `kejaapp-backend-7iu3`; `render.yaml` now describes `jakezapp-backend`. Rename it in Render's dashboard, confirm the resulting URL, then update `render.yaml`'s `CORS_ORIGIN`/`VITE_API_BASE_URL` and this page's Live URLs section to match before deploying. Every "jakezapp-backend" mention below is the target name, not yet the real one. `MONGODB_DB_NAME` needs no change either way — it deliberately still points at the existing `kejaapp` Atlas database.
 - **Sentry DSNs**: wired end-to-end on both backend (verified locally) and mobile (via the official Sentry wizard), but neither real DSN is set yet — set `SENTRY_DSN` on **jakezapp-backend** in Render, and `EXPO_PUBLIC_SENTRY_DSN` wherever mobile secrets are managed. Mobile production builds will also need a `SENTRY_AUTH_TOKEN` EAS secret for source-map upload.
 - **VAPID keys for web push**: verified working end-to-end locally, but no real key pair is set on **jakezapp-backend** yet. A live Playwright run against production found that `render.yaml` never even declared `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` as Blueprint vars (unlike `SENTRY_DSN`) — fixed, so Render's dashboard now prompts for them. Still need generating (`npx web-push generate-vapid-keys`) and setting.
 - **Daraja credentials for Support JakezApp**: code built, tested, and locally verified against the "not configured" state — `render.yaml` declares all five `MPESA_*` vars as Blueprint vars from the start this time. The account owner already has a paybill/till; setting the real values in Render's dashboard is what's left. See [Payments](Payments).
