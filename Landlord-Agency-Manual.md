@@ -1,6 +1,6 @@
-# JakezApp User Manual — Landlords & Agencies
+# KejaApp User Manual — Landlords & Agencies
 
-For the canonical, most up-to-date version of this page, see [docs/user-manual/landlord-agency-manual.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/user-manual/landlord-agency-manual.md) in the repo.
+For the canonical, most up-to-date version of this page, see [docs/user-manual/landlord-agency-manual.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/user-manual/landlord-agency-manual.md) in the repo.
 
 See the [General Guide](User-Manual) first for account creation, sign-in, notifications, and data/privacy basics common to every role.
 
@@ -29,7 +29,7 @@ Pricing fields are landlord/agency-only — tenants and admins cannot set or edi
 
 ## 4. Mover affiliates
 
-If you work with movers you trust, mark them as **affiliates** from Movers (its own tab on web; on mobile, via **More → Movers**) (add/remove). An affiliated mover appears under **"Recommended by the owner"** on every one of your properties' detail pages, ahead of the general "movers nearby" list — a way to vouch for movers you've had a good experience with, without JakezApp itself endorsing them.
+If you work with movers you trust, mark them as **affiliates** from Movers (its own tab on web; on mobile, via **More → Movers**) (add/remove). An affiliated mover appears under **"Recommended by the owner"** on every one of your properties' detail pages, ahead of the general "movers nearby" list — a way to vouch for movers you've had a good experience with, without KejaApp itself endorsing them.
 
 ## 5. Agency verification
 
@@ -41,14 +41,14 @@ Check your current status any time from the Dashboard.
 
 - Browse or open other owners' full property listings (see Section 1).
 - Moderate user accounts, review agency/mover verification decisions, or review platform-wide violations — those are admin capabilities.
-- Process rent, deposit, or agency-fee payments through JakezApp itself — that remains a direct arrangement with the tenant.
+- Process rent, deposit, or agency-fee payments through KejaApp itself — that remains a direct arrangement with the tenant.
 
-Your listings and conduct are governed by the [Terms of Service](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/terms-of-service.md) and [Acceptable Use Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/acceptable-use-policy.md) — misrepresenting a listing, discriminatory terms, and reused listing images are all grounds for account action. A disagreement with a specific tenant isn't mediated by JakezApp directly — see the [Dispute Resolution & Complaints Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/dispute-resolution-policy.md).
+Your listings and conduct are governed by the [Terms of Service](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/terms-of-service.md) and [Acceptable Use Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/acceptable-use-policy.md) — misrepresenting a listing, discriminatory terms, and reused listing images are all grounds for account action. A disagreement with a specific tenant isn't mediated by KejaApp directly — see the [Dispute Resolution & Complaints Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/dispute-resolution-policy.md).
 
 ## 7. Your data as a business account
 
-Verification documents and business details you submit are visible only to admins reviewing your request and to you. Tenant contact details you receive through an inquiry or viewing request are provided so you can respond to that specific tenant — see the [Data Protection Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/data-protection-policy.md) for how that data is scoped and protected.
+Verification documents and business details you submit are visible only to admins reviewing your request and to you. Tenant contact details you receive through an inquiry or viewing request are provided so you can respond to that specific tenant — see the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/data-protection-policy.md) for how that data is scoped and protected.
 
 ## 8. Deleting your account
 
-See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a landlord/agency, this removes your profile, your listings, inquiries/viewing requests/reviews tied to those listings, agency verification records, and notifications. See the [Data Protection Policy](https://github.com/Abdurleone/jakezapp/blob/main/docs/compliance/data-protection-policy.md#9-retention-and-deletion) for the exact scope.
+See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a landlord/agency, this removes your profile, your listings, inquiries/viewing requests/reviews tied to those listings, agency verification records, and notifications. See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/data-protection-policy.md#9-retention-and-deletion) for the exact scope.

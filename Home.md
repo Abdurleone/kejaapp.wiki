@@ -1,14 +1,14 @@
-# JakezApp Wiki
+# KejaApp Wiki
 
-JakezApp is a location-first rental platform for tenants, landlords, agencies, admins, and mover providers. It combines property discovery, trusted verification, transparent pricing, notifications, and relocation workflows in one product.
+KejaApp is a location-first rental platform for tenants, landlords, agencies, admins, and mover providers. It combines property discovery, trusted verification, transparent pricing, notifications, and relocation workflows in one product.
 
-This wiki is a navigable companion to the repository documentation. The [README](https://github.com/Abdurleone/jakezapp#readme) is now the primary landing page for the project and is organized around quick start, project structure, development workflow, and documentation links. The wiki expands those areas into deeper reference material.
+This wiki is a navigable companion to the repository documentation. The [README](https://github.com/Abdurleone/kejaapp#readme) is now the primary landing page for the project and is organized around quick start, project structure, development workflow, and documentation links. The wiki expands those areas into deeper reference material.
 
 ## Pages
 
 - **[Getting Started](Getting-Started)** — prerequisites, install steps, local run commands, demo data, and Docker options.
 - **[Architecture](Architecture)** — project structure, backend implementation, frontend implementation.
-- **[Mobile App](Jakez-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
+- **[Mobile App](Keja-App)** — Expo setup, running on device/emulator, EAS builds, troubleshooting.
 - **[Features and User Stories](Features-and-User-Stories)** — what the app does, written as acceptance criteria per role.
 - **[API Reference](API-Reference)** — every backend route, grouped by resource.
 - **[Authentication](Authentication)** — JWT/refresh-token flow, email-or-username login, registration, and Google Sign-In (live on web; mobile pending Google Cloud Console setup).
@@ -30,7 +30,7 @@ This wiki is a navigable companion to the repository documentation. The [README]
 | Mobile | React Native (Expo), iOS + Android from one codebase |
 | Auth | JWT + HTTP-only refresh-token cookies, login by email/username or Google Sign-In (web; mobile pending) |
 | Tests | Node's built-in `node:test` (backend, frontend), Jest + RNTL (mobile) |
-| License | All rights reserved (source-available, [see LICENSE](https://github.com/Abdurleone/jakezapp/blob/main/LICENSE)) |
+| License | All rights reserved (source-available, [see LICENSE](https://github.com/Abdurleone/kejaapp/blob/main/LICENSE)) |
 
 ## Repo layout at a glance
 

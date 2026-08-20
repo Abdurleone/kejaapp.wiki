@@ -1,8 +1,8 @@
 # Payments
 
-JakezApp has exactly one payment integration: **Support JakezApp**, a voluntary M-Pesa service charge a signed-in user can optionally pay directly to the app's developer. It is unrelated to rent, deposits, agency fees, or mover charges - see the [Payment Boundary](https://github.com/Abdurleone/jakezapp/blob/main/README.md#payment-boundary), which this feature does not cross. JakezApp never holds, routes, or takes a cut of money between users.
+KejaApp has exactly one payment integration: **Support KejaApp**, a voluntary M-Pesa service charge a signed-in user can optionally pay directly to the app's developer. It is unrelated to rent, deposits, agency fees, or mover charges - see the [Payment Boundary](https://github.com/Abdurleone/kejaapp/blob/main/README.md#payment-boundary), which this feature does not cross. KejaApp never holds, routes, or takes a cut of money between users.
 
-For the complete code walkthrough (exact request/response shapes, env var setup) see [Payments.md](https://github.com/Abdurleone/jakezapp/blob/main/docs/dev/Payments.md) in the repo. This page is the high-level summary.
+For the complete code walkthrough (exact request/response shapes, env var setup) see [Payments.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/dev/Payments.md) in the repo. This page is the high-level summary.
 
 ## Why STK push, not custody
 
@@ -10,7 +10,7 @@ Safaricom's M-Pesa STK push always credits whoever owns the paybill/till it's ru
 
 ## Flow
 
-`POST /api/support-payments` (authenticated) takes a phone number and amount, normalizes the phone to Daraja's required shape, and triggers the STK push via the app's own Daraja credentials. A `SupportPayment` record is created as `pending`; the frontend polls `GET /api/support-payments/:id` while the user completes the M-Pesa PIN prompt on their phone. Safaricom calls back to a webhook (`POST /api/support-payments/callback`, public since Safaricom's servers carry none of jakezapp's own cookies) with the real result, updating the record to `completed`/`failed`/`cancelled`.
+`POST /api/support-payments` (authenticated) takes a phone number and amount, normalizes the phone to Daraja's required shape, and triggers the STK push via the app's own Daraja credentials. A `SupportPayment` record is created as `pending`; the frontend polls `GET /api/support-payments/:id` while the user completes the M-Pesa PIN prompt on their phone. Safaricom calls back to a webhook (`POST /api/support-payments/callback`, public since Safaricom's servers carry none of kejaapp's own cookies) with the real result, updating the record to `completed`/`failed`/`cancelled`.
 
 Same "empty = disabled" convention as `VAPID_*`/`GOOGLE_CLIENT_ID`: unset `MPESA_*` credentials make the endpoint 503 instead of calling Daraja with nothing.
 
