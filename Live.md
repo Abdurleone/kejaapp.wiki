@@ -10,7 +10,7 @@ A snapshot of what's actually deployed and working right now, separate from the 
 
 ## Live URL
 
-- `https://kejaapp-backend-7iu3.onrender.com` — one URL for both the web app and its API (the `-7iu3` suffix is real and permanent — the unsuffixed name was already taken by another Render account). The web app used to be served from a separate `kejaapp-frontend.onrender.com` static site before the two origins were consolidated — closing out a cross-origin CSRF cookie problem at the source. **Correction**: that old service isn't actually deleted - it's still deployed and responding on Render, just unused since nothing links to it anymore. Not urgent, but worth a deliberate delete-or-keep decision - see What's pending.
+- `https://kejaapp-backend-7iu3.onrender.com` — one URL for both the web app and its API (the `-7iu3` suffix is real and permanent — the unsuffixed name was already taken by another Render account). The web app used to be served from a separate `kejaapp-frontend.onrender.com` static site before the two origins were consolidated — closing out a cross-origin CSRF cookie problem at the source. That old service briefly lingered on Render after the consolidation (this page incorrectly said it was already gone) but has since actually been deleted by the account owner.
 - Still on Render's default `*.onrender.com` subdomain — no custom domain is wired up yet.
 
 ## Infrastructure
@@ -54,7 +54,6 @@ System/Light/Dark on both web and mobile — System (OS-preference-following, li
 - **Mobile Google Sign-In**: register iOS (`com.kejaapp.mobile`, no cert needed) and Android (`com.kejaapp.mobile` + SHA-1 from `eas credentials`) OAuth client IDs in Google Cloud Console. Needs the account owner's own EAS login first.
 - **CI billing lock**: GitHub Actions is enabled but every job fails with "your account is locked due to a billing issue" — needs clearing at github.com/settings/billing.
 - **Custom domain**: still on default `*.onrender.com` subdomains.
-- **Stray `kejaapp-frontend` Render service still exists**: still deployed and responding, just unused since nothing links to it anymore. Needs the account owner's own call (delete it, since nothing depends on it, or leave it) - not something to act on unilaterally.
 - **Mobile iOS verification**: only ever verified on a real Android emulator; iOS device/simulator testing is still outstanding.
 - **`eslint`/`jest` version pinning**: both `frontend/` and `mobile/` are deliberately held back a major version (peer-dependency incompatibilities) — revisit once the ecosystem catches up.
 - **Username changes**: usernames are permanent after registration by design — revisit only if users actually ask for it.
