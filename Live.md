@@ -1,6 +1,6 @@
 # What's Live
 
-A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-22.
+A snapshot of what's actually deployed and working right now, separate from the repo's [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) (full history) and [Roadmap](Roadmap) (shipped/next at a feature level). This page answers one question: **if someone opens the app right now, what do they get, and what's still missing?** Last updated 2026-08-25.
 
 **Recovered from a production outage since the last update**: `kejaapp-backend` briefly went fully down (crash-looping on a missing `MONGODB_URI` - a Render dashboard-only secret this service instance didn't have set). Confirmed fixed: `/api/health` now reports `database.status: "connected"`, and a full real-browser pass against the live URL confirms the app works end-to-end again. See [Roadmap](Roadmap)'s Completed section for the full incident writeup.
 
@@ -24,7 +24,7 @@ A snapshot of what's actually deployed and working right now, separate from the 
 | Malware scanning (ClamAV) | **Not deployed** — needs more RAM than the free plan allows; uploads skip scanning rather than erroring |
 | CI (GitHub Actions) | Enabled, but every job fails immediately — an account-level GitHub billing lock, not a code issue. No automated CI actually runs right now. |
 | Kubernetes (`k8s/`) | Reference/alternative path only — not deployed anywhere. Still genuinely two-origin (frontend/backend as separate Services) — the Render consolidation above doesn't apply here. |
-| Error tracking (Sentry) | Backend: **live in production** - SENTRY_DSN set on kejaapp-backend in Render (no independent public check possible - recorded on the account owner's confirmation). Mobile: **verified working locally** (real test event confirmed landing in Sentry), but no EAS secret set yet, so mobile crash reports still aren't reaching Sentry |
+| Error tracking (Sentry) | Backend: **live in production** - SENTRY_DSN set on kejaapp-backend in Render (no independent public check possible - recorded on the account owner's confirmation). Mobile: **verified working locally** (real test event confirmed landing in Sentry), but no EAS secret set yet, so mobile crash reports still aren't reaching Sentry in production builds. Separately, the package's own native module was crashing the app outright under Expo Go (import-time native lookup, not a JS error) - fixed with a lazy-require guard; unrelated to the EAS-secret gap, which remains open |
 | Uptime monitoring (UptimeRobot, free tier) | **Live** - two HTTP monitors (5-minute interval, email alert) poll the health endpoints in production; both confirmed `up` |
 | Web push notifications | **Live in production** - the public VAPID-key endpoint confirmed returning a real key against the live URL, meaning the VAPID keys are now set on Render. Mobile push (Expo) is unaffected either way - separate delivery channel |
 | Support KejaApp (voluntary M-Pesa) | Wired and **verified locally against the "not configured" state** (no real Daraja credentials exist in this dev environment). **Not yet confirmed set on Render** - `/support`'s "Pay via M-Pesa" would fail cleanly with "not configured" if unset. Unrelated to any tenant/landlord/agency/mover payment — see [Payments](Payments) |
@@ -40,7 +40,7 @@ Known free-tier tradeoffs: the web service spins down after 15 minutes idle (col
 
 Google Sign-In's backend and web button both went live and were verified directly against the production site: the endpoint correctly moved from a 503 ("not configured") to a real 401 ("Invalid Google credential") once `GOOGLE_CLIENT_ID` was set, and the web button correctly went from absent to Google's own rendered widget once `VITE_GOOGLE_CLIENT_ID` was set — both confirmed with a real headless-browser pass against the live site, not just local tests.
 
-Mobile is paused because `expo-auth-session`'s Google provider needs separate iOS and Android OAuth client IDs (not just the Web one reused for backend/frontend), and getting Android's SHA-1 fingerprint requires the account owner's own EAS login — not something doable on their behalf. See [Authentication](Authentication) for the exact resume steps.
+Mobile is paused pending the account owner's own Google Cloud Console setup: `expo-auth-session`'s Google provider needs separate iOS and Android OAuth client IDs (not just the Web one reused for backend/frontend). Getting Android's SHA-1 fingerprint turned out not to need the account owner's own EAS login after all - a local debug keystore gives an equally valid one. That SHA-1 has been generated and handed over along with the exact 3 client IDs to create; mobile stays paused only until those are created and set as env vars. See [Authentication](Authentication) for the exact resume steps.
 
 ## Theme
 
