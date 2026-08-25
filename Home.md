@@ -31,6 +31,7 @@ This wiki is a navigable companion to the repository documentation. The [README]
 | Auth | JWT + HTTP-only refresh-token cookies, login by email/username or Google Sign-In (web; mobile pending) |
 | Tests | Node's built-in `node:test` (backend, frontend), Jest + RNTL (mobile) |
 | License | All rights reserved (source-available, [see LICENSE](https://github.com/Abdurleone/kejaapp/blob/main/LICENSE)) |
+| Release | [v1.0.0](https://github.com/Abdurleone/kejaapp/releases/tag/v1.0.0) - a snapshot tag, not a shift away from the rolling-`main` development model (see [Roadmap](Roadmap)) |
 
 ## Repo layout at a glance
 
