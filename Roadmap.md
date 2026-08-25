@@ -193,6 +193,8 @@ The canonical, detailed history is [CHANGELOG.md](https://github.com/Abdurleone/
 
 - **Discover screen's filter bar (radius/type/bedrooms/price) collapsed behind a single "Filters" toggle**, closed by default with an active-filter-count badge - previously always fully expanded, pushing results below the fold on most phones. 38/38 mobile suites, 219/219 tests (+1), 0 lint errors. See CHANGELOG.md in the repo for the full detail.
 
+- **New Anti-Bribery and Anti-Corruption Policy**, aligned with Kenya's Anti-Bribery Act, 2016 (Cap 79B) - grounded in the actual statutory text (Sections 9, 10/11, 14, 18, 21), scoped honestly to a small solo/small-team operation rather than a bigger company's program, and naming exactly where this risk shows up today (agency/mover verification review, vendor relationships). See CHANGELOG.md in the repo for the full detail.
+
 - **The Liquid Glass tab bar's crash-on-load is fixed and confirmed on-device.** Found, while finally able to verify this live, that the previous record here was wrong: PR #254 was recorded as having deleted the redundant mobile/babel.config.js "for real," but its actual merged commit never touched that file at all - confirmed by diffing the commit directly. Deleted it for real this time, confirmed babel-preset-expo genuinely auto-applies the Reanimated/worklets plugin on its own (so the manual file really was a duplicate), and verified live on an Android Studio emulator via Expo Go: the tab bar's spring animations now load without crashing. 38/38 mobile suites, 219/219 tests, 0 lint errors. See CHANGELOG.md in the repo for the full detail.
 
 ## General health-check remediation — status
