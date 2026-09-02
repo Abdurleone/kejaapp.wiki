@@ -130,11 +130,13 @@ As a tenant, I want to save properties I like, so that I can compare and revisit
 
 As a tenant, I want to review a property after interacting with it, so that future tenants can make more informed decisions.
 
-- Given I submit a valid rating and comment for a property I do not own, then the review is saved.
+- Given I submit a valid rating and comment for a property I do not own, and I have a completed viewing on record for it, then the review is saved.
+- Given I have never had a completed viewing for a property, when I try to submit a review for it, then it is rejected - reviewing is gated on actually having viewed the place, not open to any tenant for any property.
 - Given a property has reviews, then I can see the review list and aggregated rating.
 - Given I am the landlord/agency that owns the reviewed property, when I respond, then my response is attached to the review.
-- Given I am any role, then I cannot delete a review or rating.
-- Given I am an admin, when I open review moderation, then I can see reviews and ratings in read-only mode.
+- Given I am any role other than an admin acting on an upheld report, then I cannot delete a review or alter its rating.
+- Given I believe a review is abusive, fake, or otherwise problematic, when I am signed in and it isn't my own review, then I can report it with a reason.
+- Given I am an admin, when I open review moderation, then I can see all reviews and ratings in read-only mode, plus a separate "Reported" view of only the reviews someone has actually reported. In that Reported view only, I can hide a review (removing it from public view and from the property's rating, never deleting it) or dismiss the report and leave the review as-is. There is no general pre-publish approval queue - a review goes live the moment it's submitted.
 - Given a new review is created, when the property owner has an account, then they receive a notification.
 
 ### Property Inquiries
