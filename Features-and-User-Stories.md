@@ -54,7 +54,7 @@ As a visitor or tenant, I want to browse and filter available rental properties 
 - Given I am on the property list, when I filter by rent, location, type, or availability, then I only see matching properties.
 - Given I browse listings without a status filter, then I only see properties marked as available.
 - Given I search near a latitude and longitude with a radius, then I only see properties with coordinates inside that area.
-- Given I am signed in as a tenant, when I open a property, then I can view title, description, location, images, amenities, owner/agency type, listing contact details, reviews, and pricing.
+- Given I am signed in as a tenant, when I open a property, then I can view title, description, location, images, amenities, accessibility features (wheelchair ramp, elevator access, and similar), owner/agency type, listing contact details, reviews, and pricing.
 - Given I am not signed in, when I try to open a property's full details, then I am prompted to sign in instead — the Discover list itself stays visible either way.
 - Given I am signed in as a landlord or agency, when I open a property's full details, then I can only see one of my own listings this way — another owner's listing shows a "manage your own listings from the Workspace tab" message instead, even if I have a direct link to it.
 - Given I am signed in as a mover, when I try to open any property's full details, then I'm told movers work from service requests and notifications, not individual listings — this applies to every listing, not just other owners'.
