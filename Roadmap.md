@@ -268,6 +268,9 @@ Three parallel read-only appraisals (one each over backend/, frontend/, mobile/)
 | 6 | MoversPage.jsx's county filter has no debounce (fires per keystroke) | ✅ Done |
 | 7 | Discover/Saved property cards lost keyboard/screen-reader operability when they became whole-card-clickable | ✅ Done |
 
+- **Design checklist pass: pill buttons and emoji icons fixed app-wide (outside the landing page's own bespoke world)**: every ordinary button/tab used a hardcoded fully-round radius; now uses the same 8px radius already used for panels/menus. A couple of raw emoji icons (a bell, a broken-image house) are now proper inline SVG icons matching the app's stroke style. See [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) for the full detail.
+- **Second whole-app appraisal: 14 more findings, all 14 fixed**: an admin-account deletion bug that destroyed *other users'* Feedback (an actor-vs-subject cascade bug already fixed elsewhere, never extended to this model), a review job that could un-cancel a viewing via a fetch-then-save race, a listing-edit page that silently discarded unsaved form edits when a photo was added/removed, a Save/favorite button shown to roles the backend rejects, missing access-gate checks on two frontend routes, three more mobile screens missing the refetch-on-refocus pattern, and four more undersized touch targets. See [CHANGELOG.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/project/CHANGELOG.md) for the full 14-item breakdown.
+
 ## Next
 
 - Mobile: verify on an actual iOS device/simulator (Android now verified via emulator).
