@@ -8,6 +8,7 @@ This is the starting point for using KejaApp, whatever role you sign up as. For 
 - [Landlord & Agency Manual](Landlord-Agency-Manual)
 - [Mover Manual](Mover-Manual)
 - [Admin Manual](Admin-Manual)
+- [Deleting Your Account](Deleting-Your-Account) — the full walkthrough, for any role
 
 ## 1. What KejaApp is
 
@@ -49,7 +50,7 @@ See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main
 
 - KejaApp never sells your data.
 - Your contact details are only shared with another user when needed to complete something you initiated (an inquiry, a viewing, a mover request).
-- You can delete your account and its associated data at any time from the Account page (type `DELETE` to confirm), or by emailing `privacy@kejaapp.com` if you can't sign in.
+- You can delete your account and its associated data at any time from the Account page (type `DELETE` to confirm), or by emailing `privacy@kejaapp.com` if you can't sign in — see [Deleting Your Account](Deleting-Your-Account) for the full walkthrough and exactly what's removed.
 
 ## 7. Getting help
 

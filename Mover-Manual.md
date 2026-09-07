@@ -61,4 +61,4 @@ KejaApp does not process payments for moving services. Whatever price you agree 
 
 ## 8. Deleting your account
 
-See [User Manual §6](User-Manual#6-your-data-and-privacy) for how to actually do it. As a mover, this removes your account along with your business profile, verification history, received requests, and any affiliate links with landlords/agencies. See the [Data Protection Policy](https://github.com/Abdurleone/kejaapp/blob/main/docs/compliance/data-protection-policy.md#9-retention-and-deletion) for the full scope.
+See [Deleting Your Account](Deleting-Your-Account) for the full walkthrough and exactly what's removed as a mover.

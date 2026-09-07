@@ -26,3 +26,4 @@
 - [Landlord & Agency](Landlord-Agency-Manual)
 - [Mover](Mover-Manual)
 - [Admin](Admin-Manual)
+- [Deleting Your Account](Deleting-Your-Account)
