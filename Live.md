@@ -61,6 +61,7 @@ System/Light/Dark on both web and mobile — System (OS-preference-following, li
 - **CI billing lock**: GitHub Actions is enabled but every job fails with "your account is locked due to a billing issue" — needs clearing at github.com/settings/billing.
 - **Custom domain**: still on default `*.onrender.com` subdomains.
 - **Mobile iOS verification**: only ever verified on a real Android emulator; iOS device/simulator testing is still outstanding.
+- **Mobile Expo SDK 58 upgrade**: the app is still on SDK 57, but the store Expo Go only supports SDK 58 since 2026-10-22, so day-to-day device testing depends on the sideloaded SDK-57 Expo Go build until the upgrade is done (deliberately, via `npx expo install --fix`, not a Dependabot bump — see [Roadmap](Roadmap)'s Next section).
 - **`eslint`/`jest` version pinning**: both `frontend/` and `mobile/` are deliberately held back a major version (peer-dependency incompatibilities) — revisit once the ecosystem catches up.
 - **Username changes**: usernames are permanent after registration by design — revisit only if users actually ask for it.
 
