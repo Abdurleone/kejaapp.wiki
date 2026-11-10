@@ -1,12 +1,12 @@
 # Deployment
 
-KejaApp has three deployment-related setups: local Docker Compose, a Render Blueprint (the actual live production deployment), and Kubernetes manifests (a reference/alternative path, not currently deployed anywhere). MongoDB is **external** (Atlas or your own instance) in all three — nothing here provisions a database.
+KejaApp has three deployment-related setups: local Docker Compose, a Render Blueprint (the actual live production deployment), and Kubernetes manifests (a reference/alternative path, not currently deployed anywhere) — plus a second, isolated **demo** Blueprint (`render.demo.yaml`, see [Demo environment](#demo-environment) below). MongoDB is **external** (Atlas or your own instance) in all of them — nothing here provisions a database.
 
-For the full detail behind every section here, see [docs/devops.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/dev/devops.md) in the repo.
+For the full detail behind every section here, see [docs/dev/devops.md](https://github.com/Abdurleone/kejaapp/blob/main/docs/dev/devops.md) in the repo.
 
 ## CI
 
-`.github/workflows/ci.yml` is enabled on GitHub Actions, but currently every job fails to start with "your account is locked due to a billing issue" — an account-level GitHub billing lock, not a workflow/code problem. Needs clearing at github.com/settings/billing before any of this actually runs. Once unblocked, it runs on every push to `main` and every PR:
+`.github/workflows/ci.yml` is enabled on GitHub Actions, but currently (re-confirmed 2026-11-10) every job fails to start with "your account is locked due to a billing issue" — an account-level GitHub billing lock, not a workflow/code problem. Needs clearing at github.com/settings/billing before any of this actually runs. Once unblocked, it runs on every push to `main` and every PR:
 
 - **backend** — spins up a `mongo:7` service container, runs the full test suite against it (this is what exercises the opt-in MongoDB integration tests).
 - **frontend** — tests, then `npm run build` to catch build-breaking errors.
@@ -49,13 +49,34 @@ MongoDB is **not** provisioned — bring your own Atlas (or other) connection st
 
 **First-time setup:**
 1. Render dashboard → **New > Blueprint**, point at this repo.
-2. Set `MONGODB_URI` on **kejaapp-backend** (the one secret the blueprint leaves blank). `JWT_SECRET` is auto-generated.
+2. Set `MONGODB_URI` on **kejaapp-backend** — the one `sync: false` secret the app can't start without. `JWT_SECRET` is auto-generated. Every other `sync: false` key (`GOOGLE_CLIENT_ID`, `SENTRY_DSN`, `VAPID_*`, the six `MPESA_*`, `VITE_GOOGLE_CLIENT_ID`) is optional and falls back to "empty = disabled" — but a recreated/fresh service instance starts with none of them set, so features silently switch off until they're re-entered.
 3. Create an object storage bucket (see below) and set the five `sync: false` secrets: `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`.
 4. Deploy. If Render assigns different subdomains than the defaults baked into `render.yaml` (`CORS_ORIGIN`, `VITE_API_BASE_URL`), update those and redeploy.
 
-**Known limitations:** both services spin down after 15 min idle on the free plan (cold start on next request, though uploaded images aren't affected if using the `s3` driver); single backend instance (no horizontal scaling, though Redis-backed rate limiting already supports it if you scale up); auto-deploys on push with no CI gate (a red `main` doesn't block a Render deploy unless you disable auto-deploy). This Blueprint (backend + frontend + Redis) is entirely on free plans — malware scanning (ClamAV) is deliberately left off this path since it needs more RAM than the free plan allows; uploads just skip scanning rather than erroring (see `docs/devops.md` for adding it back on a paid plan).
+**Known limitations:** the service spins down after 15 min idle on the free plan (cold start on next request, though uploaded images aren't affected if using the `s3` driver); single backend instance (no horizontal scaling, though Redis-backed rate limiting already supports it if you scale up); auto-deploys on push with no CI gate (a red `main` doesn't block a Render deploy unless you disable auto-deploy). This Blueprint (backend + frontend + Redis) is entirely on free plans — malware scanning (ClamAV) is deliberately left off this path since it needs more RAM than the free plan allows; uploads just skip scanning rather than erroring (see `docs/dev/devops.md` for adding it back on a paid plan).
 
 **Error tracking (Sentry):** `backend/instrument.js` initializes Sentry only if `SENTRY_DSN` is set (same "empty = disabled" convention as `REDIS_URL`/`CLAMAV_HOST`/`GOOGLE_CLIENT_ID`); `backend/app.js` wires `Sentry.setupExpressErrorHandler` so only errors that already reach the app's own 5xx error handler get reported. Create a project at [sentry.io](https://sentry.io) and set `SENTRY_DSN` on **kejaapp-backend** to enable it — unset means errors are only logged locally, same as before.
+
+## Demo environment
+
+A second, fully independent Render Blueprint (`render.demo.yaml`, repo root) for a public-facing demo, isolated from production: its own free-tier MongoDB Atlas database, its own Docker image build (separate `VITE_API_BASE_URL`/`VITE_GOOGLE_CLIENT_ID`/`VITE_DEMO_MODE` build args), its own `JWT_SECRET`. No Redis, no S3, and `GOOGLE_CLIENT_ID`/`SENTRY_DSN`/`VAPID_*`/`MPESA_*` are all left unset — see `render.demo.yaml`'s own comments for why each is safe to omit (all use `backend/config/env.js`'s existing "empty = disabled" convention). A build-time `VITE_DEMO_MODE=true` flag shows a small banner on the site (`frontend/src/App.jsx`) so visitors know it's a demo. Net cost: $0 (one Render free-plan web service + one Atlas M0 database).
+
+**First-time setup:**
+1. Create a free MongoDB Atlas project/cluster/database (separate from production's) and get its connection string.
+2. Render dashboard → **New > Blueprint**, point at this repo, and use the option to specify a non-default blueprint file path (`render.demo.yaml` instead of `render.yaml`) — verify this option's exact current location in Render's UI.
+3. Set the `sync: false` secrets on the resulting `kejaapp-demo` service: `MONGODB_URI` (the Atlas string from step 1) and `DEMO_RESET_SECRET` (generate one, e.g. `openssl rand -hex 32`).
+4. Deploy. Once Render assigns a real subdomain, correct `CORS_ORIGIN` and `VITE_API_BASE_URL` in `render.demo.yaml` to match it exactly (see that file's comments — this mirrors the exact `kejaapp-backend` → `kejaapp-backend-7iu3` naming surprise already hit on the production service) and redeploy.
+5. Run `npm --prefix backend run reset-demo-data -- --confirm` once (with `DEMO_MODE=true` and `MONGODB_URI` pointed at the demo Atlas database in your local shell) to seed it the first time, or trigger it via the HTTP endpoint below.
+
+**Resetting demo data:** the demo database is dropped entirely and reseeded from `backend/seeders/seedDemoData.js`'s known-good fixture data — simpler and more robust than a growing per-model deletion list (see `backend/services/propertyCascadeService.js`'s own history of exactly that problem). Two ways to trigger it, both calling the same `backend/services/demoResetService.js` logic:
+
+- CLI: `npm --prefix backend run reset-demo-data` (dry run, reports collection counts) or `-- --confirm` (actually drops + reseeds). Refuses to run at all unless `DEMO_MODE=true` is set in its own environment — a belt-and-suspenders guard on top of `--confirm`, so this can never accidentally be pointed at production even by mistake.
+- HTTP: `POST /api/demo/reset/<DEMO_RESET_SECRET>` — a webhook-style, secret-gated endpoint (same pattern as the M-Pesa callback route), 404s outright unless `DEMO_MODE=true` on the target environment.
+
+**Not yet scheduled** — reset is manual/on-demand only for now. Same three options already assessed for the unrelated scheduled-notification-jobs gap (see this file's own CI section and `docs/project/Roadmap.md`'s Next list) apply here too, deliberately deferred rather than choosing now:
+1. A native Render Cron Job hitting the CLI script directly (~$1+/mo, no budget approved).
+2. A free external cron-ping service (e.g. cron-job.org) hitting `POST /api/demo/reset/<secret>` on a schedule — no Render cost, the endpoint above is already built and ready for this.
+3. Waiting for the GitHub Actions billing lock (see this file's CI section) to clear and using a scheduled workflow.
 
 ## Object storage
 

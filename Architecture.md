@@ -18,7 +18,7 @@ backend/
 ├── middlewares/
 ├── models/
 ├── routes/
-├── scripts/         runScheduledJobs.js, backupDatabase.js, restoreDatabase.js, cleanupTestData.js
+├── scripts/         runScheduledJobs.js, backupDatabase.js, restoreDatabase.js, cleanupTestData.js, resetDemoData.js
 ├── seeders/
 ├── services/
 ├── tests/
@@ -52,7 +52,6 @@ mobile/
 │   └── utils/           # Formatting helpers, contact.js (tel:/mailto:/wa.me link builders)
 ├── App.js
 ├── app.json
-├── babel.config.js
 ├── eslint.config.js
 ├── jest.setup.js
 └── README.md
@@ -66,12 +65,13 @@ docs/
 │                        # iso27001-statement-of-applicability.md, accessibility-statement.md,
 │                        # Governance-and-Policies.md (the hub - mirrored to the wiki)
 ├── dev/                 # engineering/ops reference - API-Reference.md, Architecture.md,
-│                        # Authentication.md, Deployment.md, Getting-Started.md, Testing.md,
-│                        # Troubleshooting.md, devops.md, scaling-load-balancing.md,
+│                        # Authentication.md, Deployment.md, Getting-Started.md, Payments.md,
+│                        # Testing.md, Troubleshooting.md, devops.md, scaling-load-balancing.md,
 │                        # kejaapp-insomnia.json (all but the last two mirrored to the wiki)
-├── project/             # project status/meta - Roadmap.md, live.md, qa-qc-report.md,
-│                        # demo-credentials.md, Features-and-User-Stories.md
-│                        # (Roadmap.md and Features-and-User-Stories.md mirrored to the wiki)
+├── project/             # project status/meta - CHANGELOG.md, Roadmap.md, live.md,
+│                        # qa-qc-report.md, demo-credentials.md, Features-and-User-Stories.md,
+│                        # PRODUCT.md, DESIGN.md, figma.md, screenshots/
+│                        # (Roadmap.md, live.md, and Features-and-User-Stories.md mirrored to the wiki)
 ├── user-manual/         # general + one manual per role - mirrored to the wiki
 └── home.md, _Sidebar.md, _Footer.md, Keja-App.md   # wiki-navigation source pages,
                          # stay flat since they're GitHub-wiki chrome, not content
@@ -101,9 +101,9 @@ See **[Governance and Policies](Governance-and-Policies)** for what each `docs/`
 - **Saved properties (favorites)**: save/list/remove, duplicate-save guard, cost-summary enrichment on list.
 - **Property inquiries**: tenant → owner messaging per property, response workflow (open/responded/closed), notifications on create/respond.
 - **Viewing requests**: `scheduled` (needs a future date) and `open` (auto-approved) viewing types, status workflow (pending/approved/rejected/cancelled/completed), notifications.
-- **Reviews & ratings**: tenant reviews with rating aggregation on the property, owner response, admin read-only moderation view, owners can't review their own listings.
+- **Reviews & ratings**: tenant reviews with rating aggregation on the property, owner response, any signed-in user can report a review and an admin can then hide (never delete or edit) or dismiss it, owners can't review their own listings.
 - **Agency verification**: submission, status lookup, admin approve/reject with rejection reason, notifications. Approval also sets a public `verified` flag on the `User` account, surfaced as a "Verified agency" badge next to the owner on listings (web and mobile) — unverified agencies and all landlords keep listing normally, the badge just doesn't appear.
-- **Admin moderation**: user search/filter, account status changes (active/suspended/banned) with audit history, admins are explicitly excluded from all listing-management role checks (they moderate users, not listings).
+- **Admin moderation**: user search/filter, account status changes (active/suspended/banned) with audit history, admins are explicitly excluded from all listing-management role checks (they moderate users, not listings). Plus an Analytics dashboard (`GET /api/admin/analytics?days=30`): total users by role, daily sign-ups (from `User.createdAt`), and daily sign-ins split success/failed, backed by the durable `LoginEvent` log written at every login decision point in `authController.js` (`AuthSession` can't serve this — it TTL-expires).
 - **Notifications**: model + service layer funneling every notification through one `createNotification` chokepoint, list/mark-as-read (`unread=true` filter) plus a bulk `mark-all-read` (backs the notification-bell badge on web/mobile nav), triggered by inquiries, reviews, viewings, agency verification decisions, feedback responses, account status changes, and saved-search matches — plus four scheduled sweeps (see below) and a best-effort mobile push send on every notification. See the [Notifications](Features-and-User-Stories#notifications) user story.
 - **Saved searches**: location + radius (plus optional price/type/bedroom/county/town) criteria saved per user; new listings are matched against every saved search on publish, reusing the same filter-building logic (`backend/utils/propertyFilters.js`) the property list endpoint already used, to avoid duplicating the geo-radius math.
 - **Scheduled jobs**: standalone, idempotent scripts in `backend/jobs/` run via `backend/scripts/runScheduledJobs.js` (`npm run jobs`) — deliberately not an in-process timer, since a horizontally-scaled backend would have a timer fire once per replica. A Kubernetes `CronJob` runs them every 15 minutes on the `k8s/` path, but that path isn't the live deployment; **Render (the actual live deployment) has no Cron Job service configured, so these jobs currently don't run against production at all** — see [Roadmap](Roadmap)'s Next section. Four sweeps: stale inquiry/viewing-request nudges (48h unanswered), upcoming-viewing reminders (24h out, both sides notified), post-viewing review prompts (also flips the viewing to `completed`), and stale-listing nudges (14 days live, zero inquiries).
@@ -111,13 +111,14 @@ See **[Governance and Policies](Governance-and-Policies)** for what each `docs/`
 - **Trust & safety**: property image fingerprinting, duplicate-image violation records, admin violation review, automatic ban on the 4th active violation.
 - **Platform feedback**: tenants/landlords/agencies/movers submit feedback, only admins respond, responding immediately publishes it as a public testimonial. See the [Platform Feedback](Features-and-User-Stories#platform-feedback) user story.
 - **Movers**: `mover` is a full user role (self-registers like tenant/landlord/agency); a `Mover` business-directory document links to that account plus a GeoJSON `location.coordinates` (2dsphere) for proximity search. `MoverVerification` mirrors agency verification exactly (admin approve/reject, syncs `Mover.verified`). Landlords/agencies manage trusted affiliates (`Mover.affiliatedOwners`); `GET /api/properties/:id/movers` returns a property's affiliated movers plus verified movers within a radius, deduplicated. `MoverRequest` (modeled on `Inquiry`) handles the tenant → mover service-request lifecycle (create, accept/decline/complete, cancel), with notifications on create and every status change. Public listing endpoint supports filters for service type, county, rating, base price, and proximity. Optionally captures the tenant's device location (`pickupLat`/`pickupLng`) at request time; a `haversineDistanceKm` util (`backend/utils/propertyFilters.js`) computes the pickup-to-dropoff distance against the destination property's coordinates on every response, rather than storing it, so it can't go stale.
-- **Support KejaApp (voluntary M-Pesa)**: a service charge paid directly to the app's own developer/shortcode, deliberately outside the inter-user Payment Boundary — never routes money between tenants/landlords/agencies/movers. `POST /api/support-payments` (Daraja OAuth + STK push) and `POST /api/support-payments/callback` (Safaricom's own webhook, idempotent). Same "empty = disabled" convention as VAPID/Sentry: all five `MPESA_*` env vars required or the endpoint 503s. See Payments.
+- **Support KejaApp (voluntary M-Pesa)**: a service charge paid directly to the app's own developer/shortcode, deliberately outside the inter-user Payment Boundary — never routes money between tenants/landlords/agencies/movers. `POST /api/support-payments` (Daraja OAuth + STK push) and `POST /api/support-payments/callback/:secret` (Safaricom's own webhook, gated by `MPESA_CALLBACK_SECRET`, idempotent). Same "empty = disabled" convention as VAPID/Sentry: all six `MPESA_*` env vars required or the endpoint 503s. See Payments.
 
 **Developer workflow**
 - Demo seed script: `backend/seeders/seedDemoData.js`.
 - Username backfill script (for accounts predating the username feature): `backend/seeders/backfillUsernames.js`.
 - Scheduled-jobs runner: `backend/scripts/runScheduledJobs.js` (`npm run jobs`).
-- Insomnia collection: `docs/kejaapp-insomnia.json`.
+- Demo-environment reset: `backend/scripts/resetDemoData.js` (`npm run reset-demo-data`, `--confirm`-gated dry run, refuses outright unless `DEMO_MODE=true`) and `POST /api/demo/reset/:secret` — both through `backend/services/demoResetService.js`, which drops the database and reruns the seeder's `runSeed()`. See [Deployment](Deployment#demo-environment).
+- Insomnia collection: `docs/dev/kejaapp-insomnia.json`.
 - Opt-in real-MongoDB integration tests via `TEST_MONGODB_URI` — see [Testing](Testing).
 
 ## Web frontend

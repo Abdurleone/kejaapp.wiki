@@ -206,14 +206,22 @@ Responses for all four routes above include a `distanceKm`/`priceEstimate` pair 
 ```text
 POST /api/support-payments             any signed-in user (Daraja STK push; rate-limited 5/window - each call is a real PIN prompt)
 GET  /api/support-payments/:id         any signed-in user (poll payment status)
-POST /api/support-payments/callback    Safaricom's own webhook, no auth (idempotent against retries)
+POST /api/support-payments/callback/:secret   Safaricom's own webhook, no session auth - the :secret path segment must match MPESA_CALLBACK_SECRET (idempotent against retries)
 ```
 
-A voluntary service charge paid directly to the app's own developer/shortcode - deliberately outside the inter-user Payment Boundary, never routes money between tenants/landlords/agencies/movers. Same "empty = disabled" convention as VAPID/Sentry: all five MPESA_* env vars required or `POST /api/support-payments` 503s. See Payments for the full setup.
+A voluntary service charge paid directly to the app's own developer/shortcode - deliberately outside the inter-user Payment Boundary, never routes money between tenants/landlords/agencies/movers. Same "empty = disabled" convention as VAPID/Sentry: all six MPESA_* env vars (including MPESA_CALLBACK_SECRET) required or `POST /api/support-payments` 503s. See Payments for the full setup.
+
+## Demo environment
+
+```text
+POST /api/demo/reset/:secret           no session auth - 404s unless DEMO_MODE=true on the target deployment AND :secret matches DEMO_RESET_SECRET
+```
+
+Drops the entire database and reseeds it from `backend/seeders/seedDemoData.js` (same implementation as `npm run reset-demo-data`). Only ever reachable on the dedicated `kejaapp-demo` deployment (`render.demo.yaml`); on production the route 404s exactly like an unknown path. See [Deployment](Deployment#demo-environment).
 
 ## Manual testing with Insomnia
 
-1. Import `docs/kejaapp-insomnia.json` into [Insomnia](https://insomnia.rest/).
+1. Import `docs/dev/kejaapp-insomnia.json` into [Insomnia](https://insomnia.rest/).
 2. Select the `Base Environment`, confirm `base_url` is `http://localhost:5000`.
 3. Register or log in, copy the returned token into the `token` environment variable.
 4. After creating resources, copy returned ids into the matching environment variables (`property_id`, `review_id`, `image_id`, `inquiry_id`, `viewing_id`, `notification_id`, `verification_id`, `violation_id`, `user_id`).
